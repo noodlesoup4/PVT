@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PVT — Psychomotor Vigilance Test</title>
+<style>
+  :root{
+    --void:#06080b; --panel:#0f141b; --line:#1e262f; --line2:#2b3542;
+    --text:#e6e9ed; --muted:#6d7987; --dim:#98a3b0;
+    --amber:#e8a33d; --stim-box:#d93025; --stim-num:#ffd12e;
+    --bad:#e0553f; --warn:#8a6bd8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--void);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;
+           text-transform:uppercase;color:var(--muted)}
+  .wrap{max-width:680px;margin:0 auto;padding:44px 22px 70px}
+  .screen{display:none}
+  .screen.on{display:block}
+
+  h1{font-size:clamp(28px,7vw,42px);font-weight:700;letter-spacing:-.03em;line-height:1;margin-bottom:10px}
+  h1 span{color:var(--amber)}
+  h2{font-size:19px;font-weight:650;letter-spacing:-.01em;margin-bottom:12px}
+  header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:26px}
+  header p{color:var(--muted);font-size:13.5px;max-width:48ch}
+
+  button{font-family:inherit;cursor:pointer}
+  .btn{padding:13px 16px;border-radius:3px;font-size:14px;font-weight:550;background:var(--panel);
+       border:1px solid var(--line);color:var(--text)}
+  .btn:hover{border-color:var(--line2)}
+  .btn.primary{background:var(--amber);border-color:var(--amber);color:#0a0703}
+  .btn.primary:hover{background:#f2b155}
+  .btn.big{width:100%;padding:18px;font-size:16px;font-weight:650;text-align:left;margin-bottom:9px}
+  .btn.big small{display:block;font-weight:400;font-size:12px;opacity:.72;margin-top:3px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1 1 150px}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  fieldset{border:0;margin-bottom:22px}
+  legend{margin-bottom:9px}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opt{flex:1 1 0;min-width:126px;background:var(--panel);border:1px solid var(--line);border-radius:3px;
+       padding:12px 13px;text-align:left;color:var(--text);font-size:14px;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:var(--line2)}
+  .opt[aria-pressed="true"]{border-color:var(--amber);background:#16110a}
+  .opt b{display:block;font-weight:600;margin-bottom:3px}
+  .opt small{display:block;color:var(--muted);font-size:11.5px;line-height:1.35}
+
+  input,select{background:var(--panel);border:1px solid var(--line);border-radius:3px;color:var(--text);
+    font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:11px 12px;width:100%}
+  input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--amber)}
+  label.f{display:block;margin-bottom:12px}
+  label.f .eyebrow{display:block;margin-bottom:6px}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+  .checks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chk{flex:1 1 110px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+       border-radius:3px;padding:11px 12px;font-size:13px;color:var(--text)}
+  .chk[aria-pressed="true"]{border-color:var(--amber);background:#16110a}
+  .chk[aria-pressed="true"] .dot{background:var(--amber);border-color:var(--amber)}
+  .chk .dot{width:13px;height:13px;border:1px solid var(--line2);border-radius:2px;flex:none}
+  .chk.danger[aria-pressed="true"]{border-color:var(--bad);background:#1a0d0a}
+  .chk.danger[aria-pressed="true"] .dot{background:var(--bad);border-color:var(--bad)}
+
+  #test{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;
+        flex-direction:column;cursor:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;z-index:50}
+  #box{width:min(72vw,340px);height:min(30vh,150px);border:3px solid var(--stim-box);border-radius:6px;
+       display:flex;align-items:center;justify-content:center}
+  #num{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;
+       font-size:clamp(38px,11vw,62px);font-weight:600;color:var(--stim-num);visibility:hidden}
+  #flash{position:absolute;bottom:16%;font-size:13px;color:var(--bad);font-family:ui-monospace,Menlo,monospace;
+         letter-spacing:.1em;text-transform:uppercase;opacity:0;transition:opacity .2s}
+  #prog{position:absolute;top:0;left:0;height:2px;background:#2a333d;width:100%}
+  #prog i{display:block;height:100%;background:var(--amber);width:0}
+  #esc{position:absolute;bottom:14px;font-size:10.5px;color:#2e3742;letter-spacing:.16em;text-transform:uppercase;
+       font-family:ui-monospace,Menlo,monospace}
+  #ready{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;
+         flex-direction:column;gap:16px;text-align:center;padding:22px;z-index:50}
+  #ready .n{font-family:ui-monospace,Menlo,monospace;font-size:64px;color:var(--amber);line-height:1}
+  #ready p{color:var(--muted);font-size:13.5px;max-width:34ch}
+
+  .head-metric{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+  .head-metric .big{font-family:ui-monospace,Menlo,monospace;font-size:clamp(38px,10vw,52px);font-weight:600;
+                    letter-spacing:-.02em;line-height:1}
+  .head-metric .big em{font-style:normal;font-size:16px;color:var(--muted);margin-left:8px}
+  .grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;
+        overflow:hidden;margin-bottom:10px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}
+  .cell{background:var(--panel);padding:13px 14px}
+  .cell.sub{background:#0b1016}
+  .cell .v{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:22px;
+           line-height:1.15;margin-bottom:5px}
+  .cell.sub .v{font-size:17px;color:var(--dim)}
+  .cell .v.alert{color:var(--bad)}
+  .cell .k{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);
+           font-family:ui-monospace,Menlo,monospace}
+  .cell .d{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.4}
+
+  #strip{display:flex;align-items:flex-end;gap:1px;height:92px;border-bottom:1px solid var(--line)}
+  #strip div{flex:1 1 0;min-width:1px;background:var(--amber);border-radius:1px 1px 0 0}
+  #strip div.lapse{background:var(--bad)}
+  #strip div.fs{background:var(--warn)}
+  .axis{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:6px;
+        font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em}
+  .legend{display:flex;gap:15px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:9px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:1px;margin-right:5px;vertical-align:-1px}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;
+        font-variant-numeric:tabular-nums}
+  th{text-align:right;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+     font-weight:400;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  td{text-align:right;padding:9px;border-bottom:1px solid #131a22;white-space:nowrap}
+  tr.excluded td{color:#4a5561;text-decoration:line-through}
+  .tscroll{overflow-x:auto;margin-bottom:8px}
+  td.clickable{cursor:pointer;color:var(--amber);text-decoration:none}
+
+  .tabs{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;
+        overflow:hidden;margin-bottom:18px}
+  .tabs button{flex:1;padding:11px 5px;background:var(--panel);border:0;color:var(--muted);font-size:12.5px}
+  .tabs button[aria-selected="true"]{background:#16110a;color:var(--amber)}
+
+  .note{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6}
+  .note b{color:var(--dim);font-weight:600}
+  .warn-box{background:#1a0d0a;border:1px solid #43201a;border-radius:3px;padding:13px 14px;font-size:12.5px;
+            color:#e8a696;margin-bottom:20px;line-height:1.5}
+  .status{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:var(--muted);
+          font-family:ui-monospace,Menlo,monospace;border-top:1px solid var(--line);padding-top:14px;
+          margin-top:22px;flex-wrap:wrap}
+  .chart{width:100%;height:190px;display:block}
+  .empty{color:var(--muted);font-size:13px;padding:26px 0;text-align:center}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="home" class="screen on wrap">
+  <header>
+    <h1>Psychomotor<br><span>Vigilance Test</span></h1>
+    <p>Nach Dinges &amp; Powell (1985). Alle Daten bleiben in diesem Browser.</p>
+  </header>
+  <div id="storage-warn"></div>
+  <button class="btn primary big" id="go-test">Test starten<small>misst deine aktuelle Wachheit</small></button>
+  <button class="btn big" id="go-eval">Auswertung ansehen<small>Historie, Verlauf, Vergleich nach Schlafdauer</small></button>
+  <button class="btn big" id="go-data">Daten &amp; Einstellungen<small>Export, Import, Lapse-Schwelle</small></button>
+  <div class="status" id="home-status"></div>
+</main>
+
+<main id="setup" class="screen wrap">
+  <header><h2>Test vorbereiten</h2><p>Wachheit vor dem Test einschätzen — danach würde das Ergebnis das Urteil färben.</p></header>
+  <fieldset>
+    <legend class="eyebrow">Version</legend>
+    <div class="opts" id="ver">
+      <button class="opt" data-v="10" aria-pressed="true"><b>PVT-10</b><small>10 min · 2–10 s<br>Standard</small></button>
+      <button class="opt" data-v="5" aria-pressed="false"><b>PVT-5</b><small>5 min · 2–10 s<br>Kompromiss</small></button>
+      <button class="opt" data-v="3" aria-pressed="false"><b>PVT-B</b><small>3 min · 1–4 s<br>Kurzversion</small></button>
+    </div>
+  </fieldset>
+  <label class="f"><span class="eyebrow">Subjektive Wachheit — <b id="al-v" class="mono" style="color:var(--amber)">5</b> / 10</span>
+    <input type="range" id="alert" min="1" max="10" value="5" step="1"></label>
+  <div class="row" style="margin-top:20px">
+    <button class="btn primary" id="start">Los geht's</button>
+    <button class="btn" id="setup-back">Zurück</button>
+  </div>
+  <p class="note">Leertaste ist präziser als die Maus. Abbruch jederzeit mit Esc.</p>
+</main>
+
+<div id="ready"><div class="n mono" id="cd">3</div><p>Finger auf der Leertaste, Blick auf den Rahmen.</p></div>
+<div id="test"><div id="prog"><i></i></div><div id="box"><div id="num">0</div></div>
+  <div id="flash"></div><div id="esc">Esc = abbrechen</div></div>
+
+<main id="result" class="screen wrap">
+  <div class="head-metric">
+    <div class="eyebrow" style="margin-bottom:8px" id="r-meta"></div>
+    <div class="big mono" id="r-head"></div>
+  </div>
+  <div id="r-metrics"></div>
+  <div style="margin:20px 0 22px">
+    <div class="eyebrow" style="margin-bottom:9px">Verlauf über die Testdauer</div>
+    <div id="strip"></div>
+    <div class="axis"><span>Start</span><span>Ende</span></div>
+    <div class="legend"><span><i style="background:var(--amber)"></i>Normal</span>
+      <span><i style="background:var(--bad)"></i>Lapse</span><span><i style="background:var(--warn)"></i>Fehlstart</span></div>
+  </div>
+  <div class="tscroll" id="r-blocks"></div>
+
+  <h2 style="margin-top:30px">Sitzung beschriften</h2>
+  <div class="fgrid">
+    <label class="f"><span class="eyebrow">Schlafdauer</span>
+      <div style="display:flex;gap:6px"><input id="f-sh" type="number" min="0" max="14" step="1" placeholder="Std">
+      <input id="f-sm" type="number" min="0" max="59" step="5" placeholder="Min"></div></label>
+    <label class="f"><span class="eyebrow">Ins Bett</span><input id="f-bed" type="time"></label>
+    <label class="f"><span class="eyebrow">Aufgestanden</span><input id="f-wake" type="time"></label>
+  </div>
+  <div class="checks">
+    <button class="chk" id="f-caf" aria-pressed="false"><span class="dot"></span>Koffein vorher</button>
+    <button class="chk danger" id="f-alc" aria-pressed="false"><span class="dot"></span>Alkohol gestern</button>
+    <button class="chk danger" id="f-sick" aria-pressed="false"><span class="dot"></span>Krank / unwohl</button>
+    <button class="chk danger" id="f-excl" aria-pressed="false"><span class="dot"></span>Nicht werten</button>
+  </div>
+  <label class="f"><span class="eyebrow">Notiz</span><input id="f-note" placeholder="frei"></label>
+  <div class="row">
+    <button class="btn primary" id="r-save">Übernehmen</button>
+    <button class="btn" id="r-again">Nochmal testen</button>
+    <button class="btn" id="r-home">Startseite</button>
+  </div>
+  <p class="note"><b>Vergleichbarkeit:</b> Nur Sitzungen derselben Version und desselben Geräts direkt gegeneinander halten. Die Auswertung kann beides filtern.</p>
+</main>
+
+<main id="eval" class="screen wrap">
+  <header><h2>Auswertung</h2></header>
+  <div class="tabs" id="tabs">
+    <button data-t="single" aria-selected="true">Sitzung</button>
+    <button data-t="trend" aria-selected="false">Verlauf</button>
+    <button data-t="period" aria-selected="false">Woche / Monat</button>
+    <button data-t="sleep" aria-selected="false">Nach Schlaf</button>
+  </div>
+  <div class="fgrid">
+    <label class="f"><span class="eyebrow">Gerät</span><select id="fl-dev">
+      <option value="all">Alle</option><option value="desktop">Desktop</option><option value="mobile">Handy</option></select></label>
+    <label class="f"><span class="eyebrow">Version</span><select id="fl-ver">
+      <option value="all">Alle</option><option value="10">PVT-10</option><option value="5">PVT-5</option><option value="3">PVT-B</option></select></label>
+  </div>
+  <div id="eval-body"></div>
+  <div class="row" style="margin-top:24px"><button class="btn" id="e-home">Startseite</button></div>
+</main>
+
+<main id="data" class="screen wrap">
+  <header><h2>Daten &amp; Einstellungen</h2></header>
+  <label class="f"><span class="eyebrow">Lapse-Schwelle — <b id="th-v" class="mono" style="color:var(--amber)">355</b> ms</span>
+    <input type="range" id="th" min="250" max="600" step="5" value="355"></label>
+  <p style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:20px">Gilt rückwirkend für alle Sitzungen — die Einzelzeiten bleiben gespeichert, es wird nur neu ausgezählt. Nach etwa zehn Baseline-Sitzungen einmal festlegen und dann nicht mehr anfassen. Vorschlag aus deinen Daten: <b id="th-sug" style="color:var(--dim)">—</b> (Median + 2 SD).</p>
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn primary" id="d-export">Alles exportieren</button>
+    <button class="btn" id="d-import">CSV importieren</button>
+  </div>
+  <input type="file" id="file" accept=".csv,text/csv" style="display:none">
+  <div id="d-msg" style="color:var(--muted);font-size:12px;min-height:20px"></div>
+  <div class="tscroll" style="margin-top:16px"><table id="d-table"></table></div>
+  <div class="row" style="margin-top:22px">
+    <button class="btn" id="d-home">Startseite</button>
+    <button class="btn" id="d-wipe" style="color:var(--bad)">Alle Daten löschen</button>
+  </div>
+  <p class="note"><b>Sicherung:</b> Ein Export enthält immer den kompletten Stand, nicht nur das Neue — einmal pro Woche reicht. Speichere ihn als <span class="mono">pvt-data.csv</span> und überschreibe die alte Datei. Beim Import werden bereits bekannte Sitzungen übersprungen, doppelt kann nichts werden.</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+var CFG={ "10":{dur:600000,isi:[2000,10000],name:"PVT-10"},
+          "5" :{dur:300000,isi:[2000,10000],name:"PVT-5"},
+          "3" :{dur:180000,isi:[1000, 4000],name:"PVT-B"} };
+var KEY="pvt.v2", KEYS="pvt.settings";
+var $=function(id){return document.getElementById(id);};
+var DEVICE=(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)?"mobile":"desktop";
+
+var LS=(function(){ try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }
+                    catch(e){ return false; } })();
+var sessions=[], settings={threshold:355,lastExport:0};
+
+function load(){
+  if(!LS) return;
+  try{ sessions=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ sessions=[]; }
+  try{ var s=JSON.parse(localStorage.getItem(KEYS)||"null"); if(s) settings=s; }catch(e){}
+}
+function save(){
+  if(!LS) return;
+  try{ localStorage.setItem(KEY,JSON.stringify(sessions)); localStorage.setItem(KEYS,JSON.stringify(settings)); }
+  catch(e){ alert("Speichern fehlgeschlagen — vermutlich ist der Browserspeicher voll. Bitte exportiere deine Daten."); }
+}
+
+/* ---------- Kennwerte ---------- */
+function calc(s,th){
+  th=th||settings.threshold;
+  var ok=s.tr.filter(function(t){return t[2]===0;});
+  var rts=ok.map(function(t){return t[1];}).slice().sort(function(a,b){return a-b;});
+  var n=rts.length;
+  if(!n) return null;
+  var mean=rts.reduce(function(a,b){return a+b;},0)/n;
+  var sd=n>1? Math.sqrt(rts.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/(n-1)) : 0;
+  var k=Math.max(1,Math.round(n*0.1));
+  var mx=0,my=0;
+  ok.forEach(function(t){ mx+=t[0]/60000; my+=t[1]; });
+  mx/=n; my/=n;
+  var num=0,den=0;
+  ok.forEach(function(t){ var x=t[0]/60000-mx; num+=x*(t[1]-my); den+=x*x; });
+  return {
+    n:n, mean:mean, median:rts[Math.floor(n/2)], sd:sd, cv:mean?sd/mean*100:0,
+    speed:rts.reduce(function(a,b){return a+1000/b;},0)/n,
+    fast10:rts.slice(0,k).reduce(function(a,b){return a+b;},0)/k,
+    slow10:rts.slice(-k).reduce(function(a,b){return a+b;},0)/k,
+    min:rts[0], max:rts[n-1],
+    lapses:rts.filter(function(x){return x>th;}).length,
+    lap500:rts.filter(function(x){return x>500;}).length,
+    fs:s.tr.filter(function(t){return t[2]===1;}).length,
+    tot:den? num/den : 0
+  };
+}
+function suggestTh(){
+  var pool=usable().filter(function(s){return s.ver==="10"&&s.dev===DEVICE;});
+  if(pool.length<5) return null;
+  var all=[]; pool.forEach(function(s){ s.tr.forEach(function(t){ if(t[2]===0) all.push(t[1]); }); });
+  if(all.length<50) return null;
+  all.sort(function(a,b){return a-b;});
+  var m=all.reduce(function(a,b){return a+b;},0)/all.length;
+  var sd=Math.sqrt(all.reduce(function(a,b){return a+(b-m)*(b-m);},0)/(all.length-1));
+  return Math.round((all[Math.floor(all.length/2)]+2*sd)/5)*5;
+}
+function usable(){ return sessions.filter(function(s){return !s.excl;}); }
+function sleepMin(s){ return (s.sh||0)*60+(s.sm||0); }
+function fmtDate(iso){ var d=new Date(iso);
+  return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})+" "+
+         d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
+function fmtSleep(s){ var m=sleepMin(s); return m? Math.floor(m/60)+"h"+String(m%60).padStart(2,"0") : "—"; }
+
+/* ---------- Test ---------- */
+var version="10", cfg=CFG["10"], trials=[], running=false, waiting=false, stimOn=false;
+var t0=0, stimTime=0, isiTimer=null, raf=null, endAt=0, alertVal=5, current=null;
+
+Array.prototype.forEach.call($("ver").children,function(b){
+  b.addEventListener("click",function(){
+    Array.prototype.forEach.call($("ver").children,function(x){x.setAttribute("aria-pressed","false");});
+    b.setAttribute("aria-pressed","true"); version=b.dataset.v; cfg=CFG[version];
+  });
+});
+$("alert").addEventListener("input",function(){ alertVal=+this.value; $("al-v").textContent=this.value; });
+
+function rand(a,b){ return a+Math.random()*(b-a); }
+function flashMsg(m){ $("flash").textContent=m; $("flash").style.opacity="1";
+  setTimeout(function(){ $("flash").style.opacity="0"; },700); }
+
+function begin(){
+  trials=[]; running=true;
+  Array.prototype.forEach.call(document.querySelectorAll(".screen"),function(el){ el.classList.remove("on"); });
+  $("ready").style.display="flex";
+  var n=3; $("cd").textContent=n;
+  var iv=setInterval(function(){
+    n--;
+    if(n>0){ $("cd").textContent=n; }
+    else{ clearInterval(iv); $("ready").style.display="none"; $("test").style.display="flex";
+          t0=performance.now(); endAt=t0+cfg.dur; scheduleNext(); tickProg(); }
+  },900);
+}
+function tickProg(){ if(!running) return;
+  $("prog").firstElementChild.style.width=Math.min(100,(performance.now()-t0)/cfg.dur*100)+"%";
+  requestAnimationFrame(tickProg); }
+function scheduleNext(){
+  if(!running) return;
+  if(performance.now()>=endAt){ finish(); return; }
+  waiting=true; stimOn=false; $("num").style.visibility="hidden";
+  isiTimer=setTimeout(showStim,rand(cfg.isi[0],cfg.isi[1]));
+}
+function showStim(){
+  if(!running) return;
+  if(performance.now()>=endAt){ finish(); return; }
+  waiting=false; stimOn=true; stimTime=performance.now();
+  $("num").style.visibility="visible"; counter();
+}
+function counter(){
+  if(!stimOn) return;
+  var e=performance.now()-stimTime;
+  $("num").textContent=Math.floor(e);
+  if(e>30000){ stimOn=false; trials.push([Math.round(performance.now()-t0),30000,2]);
+               $("num").style.visibility="hidden"; setTimeout(scheduleNext,500); return; }
+  raf=requestAnimationFrame(counter);
+}
+function respond(){
+  if(!running) return;
+  if(waiting){ clearTimeout(isiTimer); trials.push([Math.round(performance.now()-t0),0,1]);
+               flashMsg("Zu früh"); scheduleNext(); return; }
+  if(!stimOn) return;
+  var rt=performance.now()-stimTime;
+  cancelAnimationFrame(raf); stimOn=false;
+  trials.push([Math.round(performance.now()-t0),Math.round(rt*10)/10, rt<100?1:0]);
+  if(rt<100) flashMsg("Fehlstart");
+  $("num").style.visibility="hidden"; setTimeout(scheduleNext,500);
+}
+document.addEventListener("keydown",function(e){
+  if(e.code==="Escape"&&running){ stop(); show("home"); return; }
+  if(e.code==="Space"){ e.preventDefault(); if(running) respond(); }
+});
+$("test").addEventListener("pointerdown",function(e){ e.preventDefault(); respond(); });
+
+function stop(){ running=false; stimOn=false; waiting=false; clearTimeout(isiTimer); cancelAnimationFrame(raf);
+  $("test").style.display="none"; $("ready").style.display="none"; }
+
+function finish(){
+  stop();
+  current={ id:new Date().toISOString(), ver:version, dev:DEVICE, al:alertVal,
+            sh:null, sm:null, bed:"", wake:"", caf:false, alc:false, sick:false, excl:false, note:"", tr:trials };
+  sessions.push(current); sessions.sort(function(a,b){return a.id<b.id?-1:1;}); save();
+  fillForm(current); renderResult(current); show("result");
+}
+
+/* ---------- Darstellung ---------- */
+function cell(v,k,d,cls,sub){
+  return '<div class="cell'+(sub?' sub':'')+'"><div class="v'+(cls?' '+cls:'')+'">'+v+'</div>'+
+         '<div class="k">'+k+'</div>'+(d?'<div class="d">'+d+'</div>':'')+'</div>';
+}
+function primaryGrid(c){
+  return '<div class="grid g3">'+
+    cell(Math.round(c.sd),"Streuung SD","Stabilität der Aufmerksamkeit")+
+    cell(c.lapses,"Lapses &gt; "+settings.threshold,"Echte Aussetzer",c.lapses>3?"alert":"")+
+    cell((c.tot>=0?"+":"")+c.tot.toFixed(1),"Time-on-Task","ms pro Minute",c.tot>8?"alert":"")+
+    '</div>';
+}
+function secondaryGrid(c,al){
+  return '<div class="grid g3">'+
+      cell(Math.round(c.mean),"Mittelwert","ms")+
+      cell(Math.round(c.median),"Median","ms")+
+      cell(c.cv.toFixed(1)+"%","Variationskoeff.","SD relativ zum Mittel")+
+    '</div><div class="grid g4">'+
+      cell(Math.round(c.fast10),"Schnellstes 10%","","",1)+
+      cell(Math.round(c.min),"Bestzeit","","",1)+
+      cell(Math.round(c.max),"Schlechteste","","",1)+
+      cell(c.fs,"Fehlstarts","",c.fs>5?"alert":"",1)+
+      cell(c.speed.toFixed(2),"Speed 1/RT","","",1)+
+      cell(c.lap500,"Lapses &gt;500","","",1)+
+      cell(c.n,"Durchgänge","","",1)+
+      cell(al,"Gefühl 1–10","","",1)+
+    '</div>';
+}
+function renderResult(s){
+  var c=calc(s); if(!c) return;
+  $("r-meta").textContent=CFG[s.ver].name+" · "+fmtDate(s.id)+" · "+(s.dev==="mobile"?"Handy":"Desktop");
+  $("r-head").innerHTML=Math.round(c.slow10)+'<em>ms — langsamstes 10 %</em>';
+  $("r-metrics").innerHTML=primaryGrid(c)+secondaryGrid(c,s.al);
+  var cap=Math.max(500,c.max), st=$("strip"); st.innerHTML="";
+  s.tr.forEach(function(t){
+    var el=document.createElement("div");
+    if(t[2]===1){ el.className="fs"; el.style.height="14%"; }
+    else{ el.className=(t[1]>settings.threshold)?"lapse":"";
+          el.style.height=Math.max(4,Math.min(100,t[1]/cap*100))+"%"; }
+    st.appendChild(el);
+  });
+  var bl=120000, nb=Math.ceil(CFG[s.ver].dur/bl);
+  var h='<table><tr><th>Block</th><th>Ø RT</th><th>SD</th><th>n</th></tr>';
+  for(var i=0;i<nb;i++){
+    var seg=s.tr.filter(function(t){return t[2]===0&&t[0]>=i*bl&&t[0]<(i+1)*bl;}).map(function(t){return t[1];});
+    if(!seg.length) continue;
+    var m=seg.reduce(function(a,b){return a+b;},0)/seg.length;
+    var sd=seg.length>1?Math.sqrt(seg.reduce(function(a,b){return a+(b-m)*(b-m);},0)/(seg.length-1)):0;
+    h+='<tr><td>'+(i*2)+'–'+((i+1)*2)+' min</td><td>'+Math.round(m)+'</td><td>'+Math.round(sd)+'</td><td>'+seg.length+'</td></tr>';
+  }
+  $("r-blocks").innerHTML=h+'</table>';
+}
+
+var chk=[["f-caf","caf"],["f-alc","alc"],["f-sick","sick"],["f-excl","excl"]];
+chk.forEach(function(p){ $(p[0]).addEventListener("click",function(){
+  this.setAttribute("aria-pressed",this.getAttribute("aria-pressed")==="true"?"false":"true"); }); });
+function fillForm(s){
+  $("f-sh").value=s.sh==null?"":s.sh; $("f-sm").value=s.sm==null?"":s.sm;
+  $("f-bed").value=s.bed||""; $("f-wake").value=s.wake||""; $("f-note").value=s.note||"";
+  chk.forEach(function(p){ $(p[0]).setAttribute("aria-pressed",s[p[1]]?"true":"false"); });
+}
+$("r-save").addEventListener("click",function(){
+  if(!current) return;
+  current.sh=$("f-sh").value===""?null:+$("f-sh").value;
+  current.sm=$("f-sm").value===""?null:+$("f-sm").value;
+  current.bed=$("f-bed").value; current.wake=$("f-wake").value; current.note=$("f-note").value;
+  chk.forEach(function(p){ current[p[1]]=$(p[0]).getAttribute("aria-pressed")==="true"; });
+  if(current.sh==null&&current.bed&&current.wake){
+    var b=current.bed.split(":"), w=current.wake.split(":");
+    var mins=(+w[0]*60+ +w[1])-(+b[0]*60+ +b[1]); if(mins<0) mins+=1440;
+    current.sh=Math.floor(mins/60); current.sm=mins%60;
+    $("f-sh").value=current.sh; $("f-sm").value=current.sm;
+  }
+  save();
+  var self=this; self.textContent="Gespeichert ✓";
+  setTimeout(function(){ self.textContent="Übernehmen"; },1500);
+});
+$("r-again").addEventListener("click",function(){ show("setup"); });
+$("r-home").addEventListener("click",function(){ show("home"); });
+
+/* ---------- Auswertung ---------- */
+var tab="single", selId=null, trendMetric="slow10";
+var METRICS=[["slow10","Langsamstes 10%"],["sd","Streuung SD"],["mean","Mittelwert"],
+             ["lapses","Lapses"],["tot","Time-on-Task"],["fs","Fehlstarts"],["cv","VarKoeff %"]];
+
+Array.prototype.forEach.call($("tabs").children,function(b){
+  b.addEventListener("click",function(){
+    Array.prototype.forEach.call($("tabs").children,function(x){x.setAttribute("aria-selected","false");});
+    b.setAttribute("aria-selected","true"); tab=b.dataset.t; renderEval(); });
+});
+$("fl-dev").addEventListener("change",renderEval);
+$("fl-ver").addEventListener("change",renderEval);
+
+function filtered(){
+  var d=$("fl-dev").value, v=$("fl-ver").value;
+  return usable().filter(function(s){
+    return (d==="all"||s.dev===d)&&(v==="all"||s.ver===v)&&calc(s); });
+}
+function agg(list,key){
+  return list.reduce(function(a,s){return a+calc(s)[key];},0)/list.length;
+}
+function renderEval(){
+  var list=filtered(), b=$("eval-body");
+  if(!list.length){ b.innerHTML='<div class="empty">Keine Sitzungen für diese Auswahl.</div>'; return; }
+
+  if(tab==="single"){
+    if(!selId||!list.some(function(s){return s.id===selId;})) selId=list[list.length-1].id;
+    var opts=list.slice().reverse().map(function(s){
+      return '<option value="'+s.id+'"'+(s.id===selId?" selected":"")+'>'+fmtDate(s.id)+" · "+fmtSleep(s)+" · "+CFG[s.ver].name+'</option>'; }).join("");
+    b.innerHTML='<label class="f"><span class="eyebrow">Sitzung</span><select id="sel-s">'+opts+'</select></label><div id="single-out"></div>';
+    $("sel-s").addEventListener("change",function(){ selId=this.value; renderEval(); });
+    var s=list.filter(function(x){return x.id===selId;})[0], c=calc(s);
+    $("single-out").innerHTML=
+      '<div class="head-metric"><div class="eyebrow" style="margin-bottom:8px">'+CFG[s.ver].name+" · "+fmtDate(s.id)+
+      " · Schlaf "+fmtSleep(s)+(s.caf?" · Koffein":"")+(s.alc?" · Alkohol":"")+(s.sick?" · krank":"")+'</div>'+
+      '<div class="big mono">'+Math.round(c.slow10)+'<em>ms — langsamstes 10 %</em></div></div>'+
+      primaryGrid(c)+secondaryGrid(c,s.al)+
+      (s.note?'<p class="note">'+s.note.replace(/</g,"&lt;")+'</p>':'');
+    return;
+  }
+
+  if(tab==="trend"){
+    var mo=METRICS.map(function(m){ return '<option value="'+m[0]+'"'+(m[0]===trendMetric?" selected":"")+'>'+m[1]+'</option>'; }).join("");
+    b.innerHTML='<label class="f"><span class="eyebrow">Kennzahl</span><select id="sel-m">'+mo+'</select></label><div id="chart-out"></div>';
+    $("sel-m").addEventListener("change",function(){ trendMetric=this.value; renderEval(); });
+    var ys=list.map(function(s){ return calc(s)[trendMetric]; });
+    $("chart-out").innerHTML=chart(ys)+
+      '<div class="axis"><span>'+fmtDate(list[0].id).split(" ")[0]+'</span><span>'+
+      fmtDate(list[list.length-1].id).split(" ")[0]+'</span></div>'+
+      '<p class="note">'+list.length+' Sitzungen. Unter etwa zehn Punkten dominieren Einzelschwankungen — ein Auf und Ab bedeutet dort noch nichts.</p>';
+    return;
+  }
+
+  if(tab==="period"){
+    var byW={}, byM={};
+    list.forEach(function(s){ var d=new Date(s.id);
+      var wk=isoWeek(d), mk=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+      (byW[wk]=byW[wk]||[]).push(s); (byM[mk]=byM[mk]||[]).push(s); });
+    b.innerHTML='<div class="eyebrow" style="margin-bottom:9px">Nach Woche</div>'+ptable(byW)+
+                '<div class="eyebrow" style="margin:22px 0 9px">Nach Monat</div>'+ptable(byM);
+    return;
+  }
+
+  if(tab==="sleep"){
+    var g={};
+    list.forEach(function(s){ var m=sleepMin(s); if(!m) return;
+      var k=((Math.round(m/30)*30)/60).toFixed(1); (g[k]=g[k]||[]).push(s); });
+    var keys=Object.keys(g).sort(function(a,b){return a-b;});
+    if(!keys.length){ b.innerHTML='<div class="empty">Noch keine Sitzung mit eingetragener Schlafdauer.</div>'; return; }
+    var h='<div class="tscroll"><table><tr><th>Schlaf</th><th>n</th><th>Langs.10%</th><th>SD</th><th>Ø RT</th><th>Lapses</th><th>ToT</th></tr>';
+    keys.forEach(function(k){ var L=g[k];
+      h+='<tr><td>'+k+' h</td><td>'+L.length+'</td><td>'+Math.round(agg(L,"slow10"))+'</td><td>'+
+         Math.round(agg(L,"sd"))+'</td><td>'+Math.round(agg(L,"mean"))+'</td><td>'+agg(L,"lapses").toFixed(1)+'</td><td>'+
+         agg(L,"tot").toFixed(1)+'</td></tr>'; });
+    b.innerHTML=h+'</table></div><p class="note">Gruppiert in halben Stunden. Aussagekräftig wird das erst bei rund zehn Sitzungen pro Zeile — vorher ist der Unterschied zwischen den Zeilen überwiegend Zufall.</p>';
+    return;
+  }
+}
+function ptable(obj){
+  var keys=Object.keys(obj).sort();
+  var h='<div class="tscroll"><table><tr><th>Zeitraum</th><th>n</th><th>Langs.10%</th><th>SD</th><th>Ø RT</th><th>Lapses</th><th>Ø Schlaf</th></tr>';
+  keys.forEach(function(k){ var L=obj[k];
+    var sl=L.filter(function(s){return sleepMin(s);});
+    var avg=sl.length? (sl.reduce(function(a,s){return a+sleepMin(s);},0)/sl.length/60).toFixed(1)+" h" : "—";
+    h+='<tr><td>'+k+'</td><td>'+L.length+'</td><td>'+Math.round(agg(L,"slow10"))+'</td><td>'+Math.round(agg(L,"sd"))+
+       '</td><td>'+Math.round(agg(L,"mean"))+'</td><td>'+agg(L,"lapses").toFixed(1)+'</td><td>'+avg+'</td></tr>'; });
+  return h+'</table></div>';
+}
+function isoWeek(d){
+  var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+  var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+  return t.getUTCFullYear()+"-KW"+String(Math.ceil(((t-y0)/86400000+1)/7)).padStart(2,"0");
+}
+function chart(ys){
+  var W=680,H=190,P={t:14,r:12,b:10,l:46};
+  var lo=Math.min.apply(null,ys), hi=Math.max.apply(null,ys);
+  if(hi-lo<1){ lo-=1; hi+=1; }
+  var pad=(hi-lo)*0.15; lo-=pad; hi+=pad;
+  var n=ys.length;
+  var X=function(i){ return P.l+(n<2?0.5:i/(n-1))*(W-P.l-P.r); };
+  var Y=function(v){ return P.t+(1-(v-lo)/(hi-lo))*(H-P.t-P.b); };
+  var g='<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">';
+  for(var i=0;i<=3;i++){ var v=lo+(hi-lo)*i/3, y=Y(v).toFixed(1);
+    g+='<line x1="'+P.l+'" y1="'+y+'" x2="'+(W-P.r)+'" y2="'+y+'" stroke="#1a222b" stroke-width="1"/>'+
+       '<text x="'+(P.l-7)+'" y="'+(+y+3.5)+'" fill="#6d7987" font-size="10" text-anchor="end" font-family="monospace">'+
+       ((hi-lo)<12? v.toFixed(1) : Math.round(v))+'</text>'; }
+  g+='<path d="'+ys.map(function(v,i){ return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1); }).join(" ")+
+     '" fill="none" stroke="#e8a33d" stroke-width="1.6" stroke-linejoin="round"/>';
+  ys.forEach(function(v,i){ g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3" fill="#e8a33d"/>'; });
+  return g+'</svg>';
+}
+
+/* ---------- CSV ---------- */
+var COLS=["session_id","version","device","datetime_local","sleep_min","bed","wake","alertness",
+          "caffeine","alcohol","sick","exclude","note","trial","time_ms","rt_ms","type"];
+function q(v){ v=String(v==null?"":v); return /[",\n]/.test(v)? '"'+v.replace(/"/g,'""')+'"' : v; }
+function toCSV(){
+  var L=["# PVT export · "+new Date().toISOString()+" · "+sessions.length+" Sitzungen",
+         "# lapse_threshold_ms,"+settings.threshold,
+         "# type: 0=ok, 1=fehlstart, 2=timeout",
+         "#","# --- summary per session ---",
+         "# session_id,version,device,sleep_min,alertness,caffeine,alcohol,sick,exclude,n,mean,median,sd,cv,slow10,fast10,min,max,lapses,lapses500,false_starts,tot_ms_per_min,speed"];
+  sessions.forEach(function(s){ var c=calc(s); if(!c) return;
+    L.push("# "+[s.id,CFG[s.ver].name,s.dev,sleepMin(s),s.al,s.caf?1:0,s.alc?1:0,s.sick?1:0,s.excl?1:0,
+      c.n,c.mean.toFixed(1),c.median.toFixed(1),c.sd.toFixed(2),c.cv.toFixed(2),c.slow10.toFixed(1),
+      c.fast10.toFixed(1),c.min,c.max,c.lapses,c.lap500,c.fs,c.tot.toFixed(2),c.speed.toFixed(3)].join(","));
+  });
+  L.push("#","# --- raw trials ---",COLS.join(","));
+  sessions.forEach(function(s){
+    var base=[s.id,s.ver,s.dev,new Date(s.id).toLocaleString("de-DE"),sleepMin(s),s.bed,s.wake,s.al,
+              s.caf?1:0,s.alc?1:0,s.sick?1:0,s.excl?1:0,s.note].map(q);
+    s.tr.forEach(function(t,i){ L.push(base.concat([i+1,t[0],t[1],t[2]]).join(",")); });
+  });
+  return L.join("\n");
+}
+function parseLine(line){
+  var out=[],cur="",inq=false;
+  for(var i=0;i<line.length;i++){ var ch=line[i];
+    if(inq){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else inq=false; } else cur+=ch; }
+    else{ if(ch==='"') inq=true; else if(ch===","){ out.push(cur); cur=""; } else cur+=ch; } }
+  out.push(cur); return out;
+}
+function fromCSV(txt){
+  var lines=txt.split(/\r?\n/), map=null, byId={}, added=0, skipped=0;
+  var existing={}; sessions.forEach(function(s){ existing[s.id]=1; });
+  lines.forEach(function(line){
+    if(!line||line.charAt(0)==="#") return;
+    var p=parseLine(line);
+    if(!map){
+      if(p.indexOf("session_id")<0||p.indexOf("rt_ms")<0) return;
+      map={}; p.forEach(function(c,i){ map[c.trim()]=i; }); return;
+    }
+    var id=p[map.session_id]; if(!id) return;
+    if(existing[id]){ skipped++; return; }
+    if(!byId[id]){
+      var sm=+p[map.sleep_min]||0;
+      byId[id]={ id:id, ver:CFG[p[map.version]]?p[map.version]:"10", dev:p[map.device]==="mobile"?"mobile":"desktop",
+                 al:+p[map.alertness]||5, sh:sm?Math.floor(sm/60):null, sm:sm?sm%60:null,
+                 bed:p[map.bed]||"", wake:p[map.wake]||"",
+                 caf:p[map.caffeine]==="1", alc:p[map.alcohol]==="1", sick:p[map.sick]==="1",
+                 excl:p[map.exclude]==="1", note:p[map.note]||"", tr:[] };
+      added++;
+    }
+    byId[id].tr.push([+p[map.time_ms]||0, +p[map.rt_ms]||0, +p[map.type]||0]);
+  });
+  Object.keys(byId).forEach(function(k){ sessions.push(byId[k]); });
+  sessions.sort(function(a,b){return a.id<b.id?-1:1;}); save();
+  return {added:added,skipped:skipped};
+}
+$("d-export").addEventListener("click",function(){
+  var blob=new Blob([toCSV()],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="pvt-data.csv"; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
+  settings.lastExport=sessions.length; save(); renderHome();
+  $("d-msg").innerHTML="Exportiert: "+sessions.length+" Sitzungen als pvt-data.csv.";
+});
+$("d-import").addEventListener("click",function(){ $("file").click(); });
+$("file").addEventListener("change",function(){
+  var f=this.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    var res=fromCSV(r.result);
+    $("d-msg").innerHTML="Import: "+res.added+" neue Sitzungen übernommen, "+res.skipped+" Zeilen bereits bekannt.";
+    renderData(); renderHome();
+  };
+  r.readAsText(f); this.value="";
+});
+$("d-wipe").addEventListener("click",function(){
+  if(!sessions.length) return;
+  if(!confirm("Wirklich alle "+sessions.length+" Sitzungen löschen? Rückgängig geht das nur über einen CSV-Import.")) return;
+  sessions=[]; settings.lastExport=0; save(); renderData(); renderHome();
+});
+
+$("th").addEventListener("input",function(){ $("th-v").textContent=this.value; });
+$("th").addEventListener("change",function(){ settings.threshold=+this.value; save(); renderData(); });
+function renderData(){
+  $("th").value=settings.threshold; $("th-v").textContent=settings.threshold;
+  var sg=suggestTh(); $("th-sug").textContent=sg? sg+" ms" : "noch zu wenige Sitzungen";
+  if(!sessions.length){ $("d-table").innerHTML=""; return; }
+  var h='<tr><th>Datum</th><th>Version</th><th>Gerät</th><th>Schlaf</th><th>Langs.10%</th><th>SD</th><th>Ø RT</th><th>Lapses</th><th></th></tr>';
+  sessions.slice().reverse().forEach(function(s){ var c=calc(s); if(!c) return;
+    h+='<tr class="'+(s.excl?"excluded":"")+'"><td>'+fmtDate(s.id)+'</td><td>'+CFG[s.ver].name+'</td><td>'+
+       (s.dev==="mobile"?"Handy":"Desktop")+'</td><td>'+fmtSleep(s)+'</td><td>'+Math.round(c.slow10)+'</td><td>'+
+       Math.round(c.sd)+'</td><td>'+Math.round(c.mean)+'</td><td>'+c.lapses+'</td>'+
+       '<td class="clickable" data-id="'+s.id+'">bearbeiten</td></tr>'; });
+  $("d-table").innerHTML=h;
+  Array.prototype.forEach.call($("d-table").querySelectorAll(".clickable"),function(td){
+    td.addEventListener("click",function(){
+      current=sessions.filter(function(x){return x.id===td.getAttribute("data-id");})[0];
+      fillForm(current); renderResult(current); show("result"); });
+  });
+}
+
+/* ---------- Navigation ---------- */
+function show(id){
+  Array.prototype.forEach.call(document.querySelectorAll(".screen"),function(el){ el.classList.remove("on"); });
+  if(id){ $(id).classList.add("on"); window.scrollTo(0,0); }
+  if(id==="home") renderHome();
+  if(id==="eval") renderEval();
+  if(id==="data") renderData();
+}
+function renderHome(){
+  var pend=sessions.length-settings.lastExport;
+  $("home-status").innerHTML="<span>"+sessions.length+" Sitzungen gespeichert</span><span>"+
+    (pend>0? pend+" seit letztem Export" : "Export aktuell")+"</span>";
+  $("storage-warn").innerHTML = LS? "" :
+    '<div class="warn-box"><b>Kein Speicher verfügbar.</b> Diese Umgebung blockiert localStorage — z.&nbsp;B. eine Chat-Vorschau. Ergebnisse gehen beim Neuladen verloren. Lade die Datei herunter und öffne sie direkt, oder rufe sie über deine GitHub-Pages-Adresse auf.</div>';
+}
+$("go-test").addEventListener("click",function(){ show("setup"); });
+$("go-eval").addEventListener("click",function(){ show("eval"); });
+$("go-data").addEventListener("click",function(){ show("data"); });
+$("setup-back").addEventListener("click",function(){ show("home"); });
+$("start").addEventListener("click",begin);
+$("e-home").addEventListener("click",function(){ show("home"); });
+$("d-home").addEventListener("click",function(){ show("home"); });
+
+load(); show("home");
+})();
+</script>
+</body>
+</html>
