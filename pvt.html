@@ -236,16 +236,16 @@
   <p style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:20px">Gilt rückwirkend für alle Sitzungen — die Einzelzeiten bleiben gespeichert, es wird nur neu ausgezählt. Nach etwa zehn Baseline-Sitzungen einmal festlegen und dann nicht mehr anfassen. Vorschlag aus deinen Daten: <b id="th-sug" style="color:var(--dim)">—</b> (Median + 2 SD).</p>
   <div class="row" style="margin-bottom:10px">
     <button class="btn primary" id="d-export">Alles exportieren</button>
-    <button class="btn" id="d-import">CSV importieren</button>
+    <button class="btn" id="d-import">Datei importieren</button>
   </div>
-  <input type="file" id="file" accept=".csv,text/csv" style="display:none">
+  <input type="file" id="file" accept=".json,.csv,application/json,text/csv" style="display:none">
   <div id="d-msg" style="color:var(--muted);font-size:12px;min-height:20px"></div>
   <div class="tscroll" style="margin-top:16px"><table id="d-table"></table></div>
   <div class="row" style="margin-top:22px">
     <button class="btn" id="d-home">Startseite</button>
     <button class="btn" id="d-wipe" style="color:var(--bad)">Alle Daten löschen</button>
   </div>
-  <p class="note"><b>Sicherung:</b> Ein Export enthält immer den kompletten Stand, nicht nur das Neue — einmal pro Woche reicht. Speichere ihn als <span class="mono">pvt-data.csv</span> und überschreibe die alte Datei. Beim Import werden bereits bekannte Sitzungen übersprungen, doppelt kann nichts werden.</p>
+  <p class="note"><b>Sicherung:</b> Ein Export enthält immer den kompletten Stand, nicht nur das Neue — einmal pro Woche reicht. Speichere ihn als <span class="mono">pvt-data.json</span> und überschreibe die alte Datei. Beim Import werden bereits bekannte Sitzungen übersprungen, doppelt kann nichts werden. Alte CSV-Exporte werden weiterhin gelesen.</p>
 </main>
 
 <script>
@@ -590,28 +590,47 @@ function chart(ys){
   return g+'</svg>';
 }
 
-/* ---------- CSV ---------- */
-var COLS=["session_id","version","device","datetime_local","sleep_min","bed","wake","alertness",
-          "caffeine","alcohol","sick","exclude","note","trial","time_ms","rt_ms","type"];
-function q(v){ v=String(v==null?"":v); return /[",\n]/.test(v)? '"'+v.replace(/"/g,'""')+'"' : v; }
-function toCSV(){
-  var L=["# PVT export · "+new Date().toISOString()+" · "+sessions.length+" Sitzungen",
-         "# lapse_threshold_ms,"+settings.threshold,
-         "# type: 0=ok, 1=fehlstart, 2=timeout",
-         "#","# --- summary per session ---",
-         "# session_id,version,device,sleep_min,alertness,caffeine,alcohol,sick,exclude,n,mean,median,sd,cv,slow10,fast10,min,max,lapses,lapses500,false_starts,tot_ms_per_min,speed"];
-  sessions.forEach(function(s){ var c=calc(s); if(!c) return;
-    L.push("# "+[s.id,CFG[s.ver].name,s.dev,sleepMin(s),s.al,s.caf?1:0,s.alc?1:0,s.sick?1:0,s.excl?1:0,
-      c.n,c.mean.toFixed(1),c.median.toFixed(1),c.sd.toFixed(2),c.cv.toFixed(2),c.slow10.toFixed(1),
-      c.fast10.toFixed(1),c.min,c.max,c.lapses,c.lap500,c.fs,c.tot.toFixed(2),c.speed.toFixed(3)].join(","));
+/* ---------- Export / Import ---------- */
+function toJSON(){
+  var head='{\n "format": "pvt-data",\n "v": 1,\n'+
+    ' "exported": '+JSON.stringify(new Date().toISOString())+',\n'+
+    ' "threshold": '+settings.threshold+',\n'+
+    ' "trialFormat": ["time_ms","rt_ms","type"],\n'+
+    ' "typeCodes": { "0": "ok", "1": "fehlstart", "2": "timeout" },\n'+
+    ' "sessions": [\n';
+  var body=sessions.map(function(s){
+    var meta={ id:s.id, ver:s.ver, dev:s.dev, al:s.al, sleep:sleepMin(s)||null,
+               bed:s.bed||null, wake:s.wake||null, caf:!!s.caf, alc:!!s.alc,
+               sick:!!s.sick, excl:!!s.excl, note:s.note||null };
+    var lines=Object.keys(meta).map(function(k){ return '   '+JSON.stringify(k)+': '+JSON.stringify(meta[k]); });
+    lines.push('   "tr": [\n'+s.tr.map(function(t){ return '    ['+t[0]+','+t[1]+','+t[2]+']'; }).join(',\n')+'\n   ]');
+    return '  {\n'+lines.join(',\n')+'\n  }';
+  }).join(',\n');
+  return head+body+'\n ]\n}\n';
+}
+function fromJSON(txt){
+  var d;
+  try{ d=JSON.parse(txt); }catch(e){ return {error:"Das ist keine gültige JSON-Datei."}; }
+  var arr=Array.isArray(d)? d : (d&&d.sessions)||[];
+  if(!arr.length) return {error:"In der Datei stehen keine Sitzungen."};
+  var existing={}; sessions.forEach(function(s){ existing[s.id]=1; });
+  var added=0, skipped=0;
+  arr.forEach(function(o){
+    if(!o||!o.id||!o.tr||!o.tr.length) return;
+    if(existing[o.id]){ skipped++; return; }
+    var sl = (o.sleep!=null) ? +o.sleep : ((+o.sh||0)*60+(+o.sm||0));
+    sessions.push({ id:o.id, ver:CFG[o.ver]?o.ver:"10", dev:(o.dev==="mobile"?"mobile":"desktop"),
+      al:+o.al||5, sh:sl?Math.floor(sl/60):null, sm:sl?sl%60:null,
+      bed:o.bed||"", wake:o.wake||"", caf:!!o.caf, alc:!!o.alc, sick:!!o.sick, excl:!!o.excl,
+      note:o.note||"", tr:o.tr.map(function(t){ return [+t[0]||0, +t[1]||0, +t[2]||0]; }) });
+    existing[o.id]=1; added++;
   });
-  L.push("#","# --- raw trials ---",COLS.join(","));
-  sessions.forEach(function(s){
-    var base=[s.id,s.ver,s.dev,new Date(s.id).toLocaleString("de-DE"),sleepMin(s),s.bed,s.wake,s.al,
-              s.caf?1:0,s.alc?1:0,s.sick?1:0,s.excl?1:0,s.note].map(q);
-    s.tr.forEach(function(t,i){ L.push(base.concat([i+1,t[0],t[1],t[2]]).join(",")); });
-  });
-  return L.join("\n");
+  sessions.sort(function(a,b){return a.id<b.id?-1:1;}); save();
+  return {added:added,skipped:skipped};
+}
+function importData(txt){
+  var t=String(txt).replace(/^\uFEFF/,"").replace(/^\s+/,"");
+  return (t.charAt(0)==="{"||t.charAt(0)==="[") ? fromJSON(t) : fromCSV(t);
 }
 function parseLine(line){
   var out=[],cur="",inq=false;
@@ -648,26 +667,27 @@ function fromCSV(txt){
   return {added:added,skipped:skipped};
 }
 $("d-export").addEventListener("click",function(){
-  var blob=new Blob([toCSV()],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="pvt-data.csv"; a.click();
+  var blob=new Blob([toJSON()],{type:"application/json;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="pvt-data.json"; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
   settings.lastExport=sessions.length; save(); renderHome();
-  $("d-msg").innerHTML="Exportiert: "+sessions.length+" Sitzungen als pvt-data.csv.";
+  $("d-msg").innerHTML="Exportiert: "+sessions.length+" Sitzungen als pvt-data.json.";
 });
 $("d-import").addEventListener("click",function(){ $("file").click(); });
 $("file").addEventListener("change",function(){
   var f=this.files[0]; if(!f) return;
   var r=new FileReader();
   r.onload=function(){
-    var res=fromCSV(r.result);
-    $("d-msg").innerHTML="Import: "+res.added+" neue Sitzungen übernommen, "+res.skipped+" Zeilen bereits bekannt.";
+    var res=importData(r.result);
+    $("d-msg").innerHTML = res.error ? "Import fehlgeschlagen: "+res.error
+      : "Import: "+res.added+" neue Sitzungen übernommen, "+res.skipped+" bereits bekannt.";
     renderData(); renderHome();
   };
   r.readAsText(f); this.value="";
 });
 $("d-wipe").addEventListener("click",function(){
   if(!sessions.length) return;
-  if(!confirm("Wirklich alle "+sessions.length+" Sitzungen löschen? Rückgängig geht das nur über einen CSV-Import.")) return;
+  if(!confirm("Wirklich alle "+sessions.length+" Sitzungen löschen? Rückgängig geht das nur über einen Import.")) return;
   sessions=[]; settings.lastExport=0; save(); renderData(); renderHome();
 });
 
