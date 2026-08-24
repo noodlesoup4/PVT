@@ -168,10 +168,10 @@
     <button class="btn primary" id="start">Los geht's</button>
     <button class="btn" id="setup-back">Zurück</button>
   </div>
-  <p class="note">Leertaste ist präziser als die Maus. Abbruch jederzeit mit Esc.</p>
+    <p class="note" id="setup-hint">Leertaste ist präziser als die Maus. Abbruch jederzeit mit Esc.</p>
 </main>
 
-<div id="ready"><div class="n mono" id="cd">3</div><p>Finger auf der Leertaste, Blick auf den Rahmen.</p></div>
+<div id="ready"><div class="n mono" id="cd">3</div><p id="ready-hint">Finger auf der Leertaste, Blick auf den Rahmen.</p></div>
 <div id="test"><div id="prog"><i></i></div><div id="box"><div id="num">0</div></div>
   <div id="flash"></div><div id="esc">Esc = abbrechen</div></div>
 
@@ -260,6 +260,11 @@ var CFG={ "10":{dur:600000,isi:[2000,10000],name:"PVT-10"},
 var KEY="pvt.v2", KEYS="pvt.settings";
 var $=function(id){return document.getElementById(id);};
 var DEVICE=(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)?"mobile":"desktop";
+
+if(DEVICE==="mobile"){
+  $("setup-hint").textContent="Tippe irgendwo auf den Bildschirm, sobald der Zähler startet. Abbrechen unten am Rand.";
+  $("ready-hint").textContent="Daumen bereit — sobald die Zahl erscheint, auf den Bildschirm tippen.";
+}
 
 var LS=(function(){ try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }
                     catch(e){ return false; } })();
