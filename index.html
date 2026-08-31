@@ -869,7 +869,9 @@ function renderEval(){
   if(tab==="single"){
     if(!selId||!list.some(function(s){ return s.id===selId; })) selId=list[list.length-1].id;
     var opts=list.slice().reverse().map(function(s){
-      return '<option value="'+s.id+'"'+(s.id===selId?" selected":"")+'>'+(s.excl?"[nicht gewertet] ":"")+fmtDate(s.id)+" · "+fmtSleep(s)+" · "+CFG[s.ver].name+'</option>';
+    var t=fmtDate(s.id)+" · "+fmtSleep(s)+" · "+CFG[s.ver].name;
+    if(s.excl) t=t.split("").join("\u0336")+"\u0336";
+      return '<option value="'+s.id+'"'+(s.id===selId?" selected":"")+'>'+t+'</option>';
     }).join("");
     var s=list.filter(function(x){ return x.id===selId; })[0], c=calc(s);
     b.innerHTML='<label class="f"><span class="eyebrow">Sitzung</span><select id="sel-s">'+opts+'</select></label>'+
@@ -880,8 +882,7 @@ function renderEval(){
       '<div style="margin:20px 0 22px">'+stripHTML("strip-e")+'</div>'+
       '<div class="tscroll">'+blocksHTML(s)+'</div>'+
       (s.note? '<p class="note">'+esc(s.note)+'</p>' : '')+
-      dayInfoHTML(s)+
-      (s.excl? '<p class="note"><b>Nicht gewertet.</b> Diese Sitzung ist hier einsehbar, fließt aber in Verlauf, Wochen- und Schlafauswertung nicht ein.</p>' : '');
+      dayInfoHTML(s);
     fillStrip("strip-e",s);
     $("sel-s").addEventListener("change",function(){ selId=this.value; renderEval(); });
     return;
