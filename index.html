@@ -161,6 +161,14 @@
             font-family:ui-monospace,Menlo,monospace;margin:18px 0 7px;font-weight:400}
   .about h3:first-child{margin-top:0}
   .about b{color:var(--dim);font-weight:600}
+  details.gloss{margin:14px 0 4px;border:1px solid var(--line);border-radius:3px;background:var(--sub)}
+  details.gloss summary{padding:12px 14px;cursor:pointer;font-size:12.5px;color:var(--dim);list-style:none}
+  details.gloss summary::-webkit-details-marker{display:none}
+  details.gloss summary::before{content:"+ ";color:var(--amber);font-family:ui-monospace,Menlo,monospace}
+  details.gloss[open] summary::before{content:"– "}
+  details.gloss dl{padding:0 14px 14px;font-size:12px;line-height:1.55;color:var(--muted)}
+  details.gloss dt{color:var(--dim);font-weight:600;margin-top:11px}
+  details.gloss dd{margin-top:2px}
   .chart{width:100%;height:190px;display:block}
   .empty{color:var(--muted);font-size:13px;padding:26px 0;text-align:center}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -196,7 +204,7 @@
 
     <h3>Die Felder rundherum</h3>
     <p>Ein einzelner Messwert sagt wenig — interessant wird er im Vergleich mit dem, was drumherum passiert ist.
-    Deshalb kannst du zu jeder Messung Schlafdauer, Koffein und deine gefühlte Wachheit festhalten. Das
+    Deshalb kannst du zu jeder Messung Schlafdauer, Koffein und deine gefühlte Schläfrigkeit festhalten — letztere auf der <b>KSS</b>, der Karolinska Sleepiness Scale, einer erprobten Skala von 1 (äußerst wach) bis 9 (kämpft gegen den Schlaf). Das
     <b>Tagesprotokoll</b> geht einen Schritt weiter: Es hält fest, wie viel du an einem Tag tatsächlich geschafft
     hast — in Blöcken, also festen Arbeitseinheiten von etwa 45 oder 90 Minuten. So siehst du, ob sich die Messung
     im Alltag wiederfindet. Alle diese Felder sind freiwillig und lassen sich unter Einstellungen ausblenden;
@@ -211,7 +219,7 @@
 
 <!-- ==================== SETUP ==================== -->
 <main id="setup" class="screen wrap">
-  <header><h2>Test vorbereiten</h2><p id="setup-hint">Leertaste ist präziser als die Maus. Abbruch jederzeit mit Esc.</p></header>
+  <header><h2>Test vorbereiten</h2><p id="setup-hint">Nutze immer dieselbe Eingabeart, sonst sind die Werte nicht vergleichbar. Abbruch jederzeit mit Esc.</p></header>
 
   <fieldset>
     <legend class="eyebrow">Version</legend>
@@ -223,7 +231,7 @@
   </fieldset>
 
   <fieldset id="kss-pre-box">
-    <legend class="eyebrow">Wie wach bist du gerade? (KSS)</legend>
+    <legend class="eyebrow">Wie schläfrig bist du gerade? (KSS)</legend>
     <input type="range" id="kssPre" min="1" max="9" step="1" value="5">
     <div class="kss-txt" id="kssPre-txt"></div>
   </fieldset>
@@ -468,7 +476,7 @@ function suggestTh(){
 /* ============ Geräteabhängige Texte ============ */
 function initDeviceTexts(){
   if(DEVICE!=="mobile") return;
-  $("setup-hint").textContent="Tippe irgendwo auf den Bildschirm, sobald der Zähler startet. Abbrechen unten am Rand.";
+  $("setup-hint").textContent="Nutze immer dieselbe Eingabeart, sonst sind die Werte nicht vergleichbar. Abbrechen unten am Rand.";
   $("ready-hint").textContent="Daumen bereit — sobald die Zahl erscheint, auf den Bildschirm tippen.";
 }
 var ESC_TXT=(DEVICE==="mobile")? "Abbrechen" : "Esc = abbrechen";
@@ -676,6 +684,20 @@ function cell(v,k,d,cls,sub){
   return '<div class="cell'+(sub?' sub':'')+'"><div class="v'+(cls?' '+cls:'')+'">'+v+'</div>'+
          '<div class="k">'+k+'</div>'+(d?'<div class="d">'+d+'</div>':'')+'</div>';
 }
+function glossaryHTML(){
+  return '<details class="gloss"><summary>Was bedeuten die Werte?</summary>'+
+    '<dl>'+
+    '<dt>Langsamstes 10 %</dt><dd>Mittelwert deiner zehn Prozent langsamsten Reaktionen. Reagiert früh auf Müdigkeit, weil dort die Aussetzer sitzen.</dd>'+
+    '<dt>Streuung SD</dt><dd>Standardabweichung: wie weit deine Reaktionen um den Mittelwert schwanken. Je müder, desto unregelmäßiger.</dd>'+
+    '<dt>Lapses</dt><dd>Reaktionen jenseits der eingestellten Schwelle — kurze Aufmerksamkeitsaussetzer. In der Forschung liegt die Schwelle bei 500 ms; für schnelle Personen ist ein niedrigerer Wert aussagekräftiger.</dd>'+
+    '<dt>Time-on-Task</dt><dd>Um wie viele Millisekunden pro Minute du im Lauf des Tests langsamer wirst. Ein hoher Wert heißt: du hältst nicht durch.</dd>'+
+    '<dt>Mittelwert / Median</dt><dd>Durchschnitt aller Reaktionszeiten (RT) in Millisekunden. Der Median ist die mittlere Reaktion und unempfindlicher gegen Ausreißer.</dd>'+
+    '<dt>Variationskoeffizient</dt><dd>Streuung im Verhältnis zum Mittelwert, in Prozent. Macht die Schwankung zwischen unterschiedlich schnellen Tagen vergleichbar.</dd>'+
+    '<dt>Reaktionsgeschwindigkeit 1/RT</dt><dd>Kehrwert der Reaktionszeit, in Reaktionen pro Sekunde. Nutzt alle Messwerte und reagiert trotzdem auf Aussetzer — hier ist höher besser.</dd>'+
+    '<dt>Fehlstarts</dt><dd>Gedrückt, bevor der Zähler lief, oder schneller als 100 ms — also geraten statt reagiert. Steigt, wenn die Impulskontrolle nachlässt.</dd>'+
+    '<dt>KSS</dt><dd>Karolinska Sleepiness Scale, eine erprobte Schläfrigkeitsskala von 1 (äußerst wach) bis 9 (kämpft gegen den Schlaf). Die Differenz zeigt, ob der Test dich wacher oder müder gemacht hat.</dd>'+
+    '</dl></details>';
+}
 function metricsHTML(s,c){
   var kd=(c.kssDiff==null)?"—":((c.kssDiff>0?"+":"")+c.kssDiff);
   return '<div class="grid g3">'+
@@ -695,7 +717,7 @@ function metricsHTML(s,c){
       cell(c.lap500,"Lapses &gt;500","","",1)+
       cell(s.kssPre==null?"—":s.kssPre,"KSS vorher","","",1)+
       cell(kd,"KSS Differenz","","",1)+
-    '</div>';
+    '</div>'+glossaryHTML();
 }
 function stripHTML(base){
   return '<div class="eyebrow" style="margin-bottom:9px">Verlauf über die Testdauer</div>'+
@@ -724,7 +746,7 @@ function fillStrip(base,s){
     hi=target; hi.classList.add("hi");
     var t=s.tr[+target.getAttribute("data-i")];
     var lbl=(t[2]===1)? "Fehlstart" : (t[2]===2? "keine Reaktion" : Math.round(t[1])+" ms");
-    tip.textContent=lbl+"  ·  "+(t[0]/1000).toFixed(1)+" s";
+    tip.textContent=lbl;
     var r=el.getBoundingClientRect(), b=target.getBoundingClientRect();
     tip.style.left=(b.left-r.left+b.width/2)+"px";
     tip.classList.add("on");
@@ -808,10 +830,10 @@ $("r-again").addEventListener("click",function(){ show("setup"); });
 $("r-home").addEventListener("click",function(){ show("home"); });
 
 /* ============ Auswertung ============ */
-var tab="single", selId=null, trendMetric="slow10";
-var METRICS=[["slow10","Langsamstes 10%"],["sd","Streuung SD"],["mean","Mittelwert"],
-             ["lapses","Lapses"],["tot","Time-on-Task"],["fs","Fehlstarts"],["cv","VarKoeff %"],
-             ["kssPre","KSS vorher"],["kssDiff","KSS Differenz"],
+var tab="single", selId=null, trendMetric="speed";
+var METRICS=[["speed","Reaktionsgeschwindigkeit 1/RT"],["slow10","Langsamstes 10%"],["sd","Streuung SD"],
+             ["lapses","Lapses"],["tot","Time-on-Task"],["mean","Mittelwert"],["cv","VarKoeff %"],
+             ["fs","Fehlstarts"],["kssPre","KSS vorher"],["kssDiff","KSS Differenz"],
              ["blocks","Blöcke am Tag"],["yield","Ertrag am Tag"]];
 
 function metricValue(s,key){
@@ -833,9 +855,11 @@ $("fl-ver").addEventListener("change",renderEval);
 
 function filtered(){
   var d=$("fl-dev").value, v=$("fl-ver").value;
-  return usable().filter(function(s){
+  return sessions.filter(function(s){
     return (d==="all"||s.dev===d)&&(v==="all"||s.ver===v)&&calc(s); });
 }
+/* Nicht gewertete Sitzungen bleiben einzeln aufrufbar, zählen aber in keiner Auswertung mit. */
+function scored(list){ return list.filter(function(s){ return !s.excl; }); }
 function agg(list,key){ return list.reduce(function(a,s){ return a+calc(s)[key]; },0)/list.length; }
 
 function renderEval(){
@@ -845,7 +869,7 @@ function renderEval(){
   if(tab==="single"){
     if(!selId||!list.some(function(s){ return s.id===selId; })) selId=list[list.length-1].id;
     var opts=list.slice().reverse().map(function(s){
-      return '<option value="'+s.id+'"'+(s.id===selId?" selected":"")+'>'+fmtDate(s.id)+" · "+fmtSleep(s)+" · "+CFG[s.ver].name+'</option>';
+      return '<option value="'+s.id+'"'+(s.id===selId?" selected":"")+'>'+(s.excl?"[nicht gewertet] ":"")+fmtDate(s.id)+" · "+fmtSleep(s)+" · "+CFG[s.ver].name+'</option>';
     }).join("");
     var s=list.filter(function(x){ return x.id===selId; })[0], c=calc(s);
     b.innerHTML='<label class="f"><span class="eyebrow">Sitzung</span><select id="sel-s">'+opts+'</select></label>'+
@@ -856,7 +880,8 @@ function renderEval(){
       '<div style="margin:20px 0 22px">'+stripHTML("strip-e")+'</div>'+
       '<div class="tscroll">'+blocksHTML(s)+'</div>'+
       (s.note? '<p class="note">'+esc(s.note)+'</p>' : '')+
-      dayInfoHTML(s);
+      dayInfoHTML(s)+
+      (s.excl? '<p class="note"><b>Nicht gewertet.</b> Diese Sitzung ist hier einsehbar, fließt aber in Verlauf, Wochen- und Schlafauswertung nicht ein.</p>' : '');
     fillStrip("strip-e",s);
     $("sel-s").addEventListener("change",function(){ selId=this.value; renderEval(); });
     return;
@@ -866,20 +891,23 @@ function renderEval(){
     var mo=METRICS.map(function(m){
       return '<option value="'+m[0]+'"'+(m[0]===trendMetric?" selected":"")+'>'+m[1]+'</option>'; }).join("");
     var pts=[];
-    list.forEach(function(s){ var v=metricValue(s,trendMetric); if(v!=null) pts.push({v:v,s:s}); });
+    scored(list).forEach(function(s){ var v=metricValue(s,trendMetric); if(v!=null) pts.push({v:v,s:s}); });
     b.innerHTML='<label class="f"><span class="eyebrow">Kennzahl</span><select id="sel-m">'+mo+'</select></label>'+
       (pts.length<2? '<div class="empty">Zu wenige Werte für diese Kennzahl.</div>'
         : chart(pts.map(function(p){ return p.v; }))+
           '<div class="axis"><span>'+fmtDate(pts[0].s.id).split(" ")[0]+'</span><span>'+
           fmtDate(pts[pts.length-1].s.id).split(" ")[0]+'</span></div>'+
-          '<p class="note">'+pts.length+' Werte. Unter etwa zehn Punkten dominieren Einzelschwankungen — ein Auf und Ab bedeutet dort noch nichts.</p>');
+          (pts.length>=5? '<div class="legend"><span><i style="background:var(--amber)"></i>Einzelmessungen</span>'+
+            '<span><i style="background:#5b7d94"></i>Gleitender Mittelwert über 5</span></div>' : '')+
+          '<p class="note">'+pts.length+' Werte'+(trendMetric==="speed"?" · höher ist besser":"")+
+          '. Einzelne Tage schwanken immer; die dicke Linie zeigt den Trend darunter. Unter etwa zehn Punkten bedeutet ein Auf und Ab noch nichts.</p>');
     $("sel-m").addEventListener("change",function(){ trendMetric=this.value; renderEval(); });
     return;
   }
 
   if(tab==="period"){
     var byW={}, byM={};
-    list.forEach(function(s){
+    scored(list).forEach(function(s){
       var d=new Date(s.id), wk=isoWeek(d), mk=d.getFullYear()+"-"+pad2(d.getMonth()+1);
       (byW[wk]=byW[wk]||[]).push(s); (byM[mk]=byM[mk]||[]).push(s);
     });
@@ -890,7 +918,7 @@ function renderEval(){
 
   if(tab==="sleep"){
     var g={};
-    list.forEach(function(s){ var m=sleepMin(s); if(!m) return;
+    scored(list).forEach(function(s){ var m=sleepMin(s); if(!m) return;
       var k=((Math.round(m/30)*30)/60).toFixed(1); (g[k]=g[k]||[]).push(s); });
     var keys=Object.keys(g).sort(function(a,b){ return a-b; });
     if(!keys.length){ b.innerHTML='<div class="empty">Noch keine Sitzung mit eingetragener Schlafdauer.</div>'; return; }
@@ -923,14 +951,27 @@ function isoWeek(d){
   var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));
   return t.getUTCFullYear()+"-KW"+pad2(Math.ceil(((t-y0)/86400000+1)/7));
 }
+function movingAvg(ys,w){
+  if(ys.length<w) return null;
+  var out=[], half=Math.floor(w/2);
+  for(var i=0;i<ys.length;i++){
+    var a=Math.max(0,i-half), b=Math.min(ys.length-1,i+half), sum=0;
+    for(var j=a;j<=b;j++) sum+=ys[j];
+    out.push(sum/(b-a+1));
+  }
+  return out;
+}
 function chart(ys){
   var W=680,H=190,P={t:14,r:12,b:10,l:46};
-  var lo=Math.min.apply(null,ys), hi=Math.max.apply(null,ys);
+  var avg=movingAvg(ys,5);
+  var all=avg? ys.concat(avg) : ys;
+  var lo=Math.min.apply(null,all), hi=Math.max.apply(null,all);
   if(hi-lo<1){ lo-=1; hi+=1; }
   var pad=(hi-lo)*0.15; lo-=pad; hi+=pad;
   var n=ys.length;
   var X=function(i){ return P.l+(n<2?0.5:i/(n-1))*(W-P.l-P.r); };
   var Y=function(v){ return P.t+(1-(v-lo)/(hi-lo))*(H-P.t-P.b); };
+  var path=function(a){ return a.map(function(v,i){ return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1); }).join(" "); };
   var g='<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">';
   for(var i=0;i<=3;i++){
     var v=lo+(hi-lo)*i/3, y=Y(v).toFixed(1);
@@ -938,9 +979,9 @@ function chart(ys){
        '<text x="'+(P.l-7)+'" y="'+(+y+3.5)+'" fill="#6d7987" font-size="10" text-anchor="end" font-family="monospace">'+
        ((hi-lo)<12? v.toFixed(1) : Math.round(v))+'</text>';
   }
-  g+='<path d="'+ys.map(function(v,i){ return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1); }).join(" ")+
-     '" fill="none" stroke="#e8a33d" stroke-width="1.6" stroke-linejoin="round"/>';
-  ys.forEach(function(v,i){ g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3" fill="#e8a33d"/>'; });
+  if(avg) g+='<path d="'+path(avg)+'" fill="none" stroke="#5b7d94" stroke-width="3" stroke-linejoin="round" opacity="0.85"/>';
+  g+='<path d="'+path(ys)+'" fill="none" stroke="#e8a33d" stroke-width="1.4" stroke-linejoin="round"/>';
+  ys.forEach(function(v,i){ g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="2.6" fill="#e8a33d"/>'; });
   return g+'</svg>';
 }
 
@@ -996,8 +1037,22 @@ function fromJSON(txt){
   });
   sessions.sort(function(a,b){ return a.id<b.id?-1:1; });
   days.sort(function(a,b){ return a.date<b.date?-1:1; });
+  var setImported=false;
+  if(d&&d.settings&&typeof d.settings==="object"){
+    var inc=d.settings, diff=[];
+    if(inc.threshold!=null&&inc.threshold!==settings.threshold) diff.push("Lapse-Schwelle "+settings.threshold+" → "+inc.threshold+" ms");
+    if(inc.blockMax!=null&&inc.blockMax!==settings.blockMax) diff.push("Blöcke max. "+settings.blockMax+" → "+inc.blockMax);
+    if(inc.planDays&&inc.planDays.join()!==settings.planDays.join())
+      diff.push("Plantage "+settings.planDays.map(function(x){return WD[x];}).join("/")+" → "+inc.planDays.map(function(x){return WD[x];}).join("/"));
+    if(diff.length && confirm("Die Datei enthält abweichende Einstellungen:\n\n"+diff.join("\n")+
+        "\n\nÜbernehmen? Die Messwerte werden in jedem Fall importiert.")){
+      ["threshold","blockMax","planDays","showLog","showKSS","showSnooze"].forEach(function(k){
+        if(inc[k]!=null) settings[k]=inc[k]; });
+      setImported=true;
+    }
+  }
   saveAll();
-  return {added:added,skipped:skipped,dAdd:dAdd};
+  return {added:added,skipped:skipped,dAdd:dAdd,setImported:setImported};
 }
 function parseLine(line){
   var out=[],cur="",inq=false;
@@ -1056,8 +1111,9 @@ $("file").addEventListener("change",function(){
   r.onload=function(){
     var res=importData(r.result);
     $("d-msg").textContent = res.error ? "Import fehlgeschlagen: "+res.error
-      : "Import: "+res.added+" neue Sitzungen, "+(res.dAdd||0)+" Tage übernommen, "+res.skipped+" bereits bekannt.";
-    renderData(); renderHome();
+      : "Import: "+res.added+" neue Sitzungen, "+(res.dAdd||0)+" Tage übernommen, "+res.skipped+" bereits bekannt."
+        +(res.setImported? " Einstellungen übernommen." : "");
+    applyVisibility(); renderData(); renderHome();
   };
   r.readAsText(f); this.value="";
 });
