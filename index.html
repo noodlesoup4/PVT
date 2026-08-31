@@ -139,7 +139,8 @@
      font-weight:400;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
   th:first-child,td:first-child{text-align:left}
   td{text-align:right;padding:9px;border-bottom:1px solid #131a22;white-space:nowrap}
-  tr.excluded td{color:#4a5561;text-decoration:line-through}
+  tr.excluded td{color:#5c6875}
+  .unscored{color:var(--muted);font-style:normal}
   .tscroll{overflow-x:auto;margin-bottom:8px}
   td.clickable{cursor:pointer;color:var(--amber)}
   td input{padding:6px 7px;font-size:12px;min-width:56px}
@@ -789,7 +790,7 @@ function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 
 function renderResult(s){
   var c=calc(s); if(!c) return;
-  $("r-meta").textContent=CFG[s.ver].name+" · "+fmtDate(s.id)+" · "+(s.dev==="mobile"?"Handy":"Desktop");
+  $("r-meta").textContent=CFG[s.ver].name+" · "+fmtDate(s.id)+" · "+(s.dev==="mobile"?"Handy":"Desktop")+(s.excl?" · nicht gewertet":"");
   $("r-head").innerHTML=Math.round(c.slow10)+'<em>ms — langsamstes 10 %</em>';
   $("r-metrics").innerHTML=metricsHTML(s,c);
   $("r-strip").innerHTML=stripHTML("strip-r");
@@ -869,14 +870,13 @@ function renderEval(){
   if(tab==="single"){
     if(!selId||!list.some(function(s){ return s.id===selId; })) selId=list[list.length-1].id;
     var opts=list.slice().reverse().map(function(s){
-    var t=fmtDate(s.id)+" · "+fmtSleep(s)+" · "+CFG[s.ver].name;
-    if(s.excl) t=t.split("").join("\u0336")+"\u0336";
+      var t=fmtDate(s.id)+" · "+fmtSleep(s)+" · "+CFG[s.ver].name+(s.excl?" · nicht gewertet":"");
       return '<option value="'+s.id+'"'+(s.id===selId?" selected":"")+'>'+t+'</option>';
     }).join("");
     var s=list.filter(function(x){ return x.id===selId; })[0], c=calc(s);
     b.innerHTML='<label class="f"><span class="eyebrow">Sitzung</span><select id="sel-s">'+opts+'</select></label>'+
       '<div class="head-metric"><div class="eyebrow" style="margin-bottom:8px">'+CFG[s.ver].name+" · "+fmtDate(s.id)+
-      " · Schlaf "+fmtSleep(s)+(s.caf?" · Koffein":"")+(s.alc?" · Alkohol":"")+(s.sick?" · krank":"")+'</div>'+
+      " · Schlaf "+fmtSleep(s)+(s.caf?" · Koffein":"")+(s.alc?" · Alkohol":"")+(s.sick?" · krank":"")+(s.excl?" · nicht gewertet":"")+'</div>'+
       '<div class="big mono">'+Math.round(c.slow10)+'<em>ms — langsamstes 10 %</em></div></div>'+
       metricsHTML(s,c)+
       '<div style="margin:20px 0 22px">'+stripHTML("strip-e")+'</div>'+
@@ -1174,7 +1174,8 @@ function renderData(){
     h+='<tr class="'+(s.excl?"excluded":"")+'"><td>'+fmtDate(s.id)+'</td><td>'+CFG[s.ver].name+'</td><td>'+
        (s.dev==="mobile"?"Handy":"Desktop")+'</td><td>'+fmtSleep(s)+'</td><td>'+Math.round(c.slow10)+'</td><td>'+
        Math.round(c.sd)+'</td><td>'+Math.round(c.mean)+'</td><td>'+c.lapses+'</td>'+
-       '<td class="clickable" data-id="'+s.id+'">bearbeiten</td></tr>';
+       '<td'+(s.excl?' class="clickable dim"':' class="clickable"')+' data-id="'+s.id+'">'+
+       (s.excl?'<span class="unscored">nicht gewertet</span> · ':'')+'bearbeiten</td></tr>';
   });
   $("d-table").innerHTML=sessions.length? h : "";
   Array.prototype.forEach.call($("d-table").querySelectorAll(".clickable"),function(td){
