@@ -79,7 +79,7 @@
   .linkbtn{background:none;border:0;color:var(--muted);font-size:11.5px;text-decoration:underline;padding:0}
   .linkbtn:hover{color:var(--dim)}
 
-  #test,#ready,#kssPost{position:fixed;inset:0;background:#000;display:none;align-items:center;
+  #test,#ready{position:fixed;inset:0;background:#000;display:none;align-items:center;
     justify-content:center;flex-direction:column;z-index:50}
   #test{cursor:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
   #box{width:min(72vw,340px);height:min(30vh,150px);border:3px solid var(--stim-box);border-radius:6px;
@@ -96,8 +96,6 @@
   #ready{gap:16px;text-align:center;padding:22px}
   #ready .n{font-family:ui-monospace,Menlo,monospace;font-size:64px;color:var(--amber);line-height:1}
   #ready p{color:var(--muted);font-size:13.5px;max-width:34ch}
-  #kssPost{padding:26px}
-  #kssPost .inner{width:100%;max-width:420px}
 
   .head-metric{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
   .head-metric .big{font-family:ui-monospace,Menlo,monospace;font-size:clamp(38px,10vw,52px);font-weight:600;
@@ -248,7 +246,6 @@
   <fieldset id="log-box">
     <legend class="eyebrow">Tagesprotokoll nachtragen</legend>
     <div id="log-days"></div>
-    <button class="linkbtn" id="log-skip-all">Alle überspringen</button>
   </fieldset>
 
   <div class="row" style="margin-top:20px">
@@ -266,24 +263,21 @@
   <div id="esc">Esc = abbrechen</div>
 </div>
 
-<div id="kssPost"><div class="inner">
-  <div class="eyebrow" style="margin-bottom:10px">Und jetzt, direkt nach dem Test?</div>
-  <input type="range" id="kssPostR" min="1" max="9" step="1" value="5">
-  <div class="kss-txt" id="kssPost-txt"></div>
-  <button class="btn primary" id="kssPost-ok" style="width:100%;margin-top:20px">Weiter zum Ergebnis</button>
-</div></div>
 
-<!-- ==================== RESULT ==================== -->
+<!-- ==================== BESCHRIFTEN / BEARBEITEN ==================== -->
 <main id="result" class="screen wrap">
-  <div class="head-metric">
-    <div class="eyebrow" style="margin-bottom:8px" id="r-meta"></div>
-    <div class="big mono" id="r-head"></div>
-  </div>
-  <div id="r-metrics"></div>
-  <div id="r-strip" style="margin:20px 0 22px"></div>
-  <div class="tscroll" id="r-blocks"></div>
+  <header>
+    <h2 id="r-title">Sitzung beschriften</h2>
+    <p id="r-sub"></p>
+  </header>
 
-  <h2 style="margin-top:30px">Sitzung beschriften</h2>
+  <div id="f-kss-box">
+    <div class="fgrid">
+      <label class="f"><span class="eyebrow">Schläfrigkeit vor dem Test</span><select id="f-kpre"></select></label>
+      <label class="f"><span class="eyebrow">Schläfrigkeit danach</span><select id="f-kpost"></select></label>
+    </div>
+  </div>
+
   <div class="fgrid">
     <label class="f"><span class="eyebrow">Schlafdauer</span>
       <div style="display:flex;gap:6px"><input id="f-sh" type="number" min="0" max="14" step="1" placeholder="Std">
@@ -299,25 +293,25 @@
     <button class="chk danger" id="f-sick" aria-pressed="false"><span class="dot"></span>Krank / unwohl</button>
     <button class="chk danger" id="f-excl" aria-pressed="false"><span class="dot"></span>Nicht werten</button>
   </div>
-  <label class="f"><span class="eyebrow">Notiz</span><input id="f-note" placeholder="frei"></label>
 
   <div id="r-log">
     <h2 style="margin-top:26px">Tagesprotokoll <span id="r-log-day" class="mono" style="color:var(--muted);font-weight:400;font-size:14px"></span></h2>
-    <p style="color:var(--muted);font-size:12px;margin-bottom:12px">Gilt für den ganzen Tag — mehrere Messungen desselben Tages greifen auf denselben Eintrag zu.</p>
+    <p id="r-log-hint" style="color:var(--muted);font-size:12px;margin-bottom:12px"></p>
     <div class="fgrid">
       <label class="f"><span class="eyebrow">Blöcke geschafft</span><input id="d-blocks" type="number" min="0" step="1" placeholder="—"></label>
       <label class="f"><span class="eyebrow">Ertrag 1–9</span><input id="d-yield" type="number" min="1" max="9" step="1" placeholder="—"></label>
-      <label class="f"><span class="eyebrow">Sport (Minuten)</span><input id="d-sport" type="number" min="0" max="300" step="5" placeholder="—"></label>
+    </div>
+    <div class="checks">
+      <button class="chk" id="d-sport-on" aria-pressed="false"><span class="dot"></span>Sport</button>
+      <input id="d-sport" type="number" min="0" max="300" step="5" placeholder="Minuten" style="flex:1 1 110px">
     </div>
     <label class="f"><span class="eyebrow">Notiz zum Tag</span><input id="d-note" placeholder="frei"></label>
   </div>
 
-  <div class="row">
-    <button class="btn primary" id="r-save">Übernehmen</button>
-    <button class="btn" id="r-again">Nochmal testen</button>
-    <button class="btn" id="r-home">Startseite</button>
+  <div class="row" style="margin-top:20px">
+    <button class="btn primary" id="r-save">Speichern und Ergebnis ansehen</button>
+    <button class="btn" id="r-skip">Überspringen</button>
   </div>
-  <p class="note"><b>Vergleichbarkeit:</b> Nur Sitzungen derselben Version und desselben Geräts direkt gegeneinander halten. Die Auswertung kann beides filtern.</p>
 </main>
 
 <!-- ==================== EVAL ==================== -->
@@ -354,6 +348,7 @@
     <button class="chk" id="s-log" aria-pressed="true"><span class="dot"></span>Tagesprotokoll</button>
     <button class="chk" id="s-kss" aria-pressed="true"><span class="dot"></span>KSS-Skala</button>
     <button class="chk" id="s-snooze" aria-pressed="false"><span class="dot"></span>Schlummerzeit</button>
+    <button class="chk" id="s-label" aria-pressed="true"><span class="dot"></span>Nach dem Test beschriften</button>
   </div>
 
   <div id="log-settings">
@@ -361,8 +356,6 @@
       <label class="f"><span class="eyebrow">Blöcke pro Tag — max.</span>
         <input id="s-blockmax" type="number" min="1" max="12" step="1" value="5"></label>
     </div>
-    <div style="margin-bottom:6px" class="eyebrow">Plantage</div>
-    <div class="pick" id="s-plandays" style="margin-bottom:18px"></div>
   </div>
 
   <div class="row" style="margin-bottom:10px">
@@ -403,8 +396,8 @@ var DEVICE=(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)?"m
 var LS=(function(){ try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }
                     catch(e){ return false; } })();
 var sessions=[], days=[], settings={
-  threshold:355, lastExport:0, blockMax:5, planDays:[1,2,3,4,5],
-  showLog:true, showKSS:true, showSnooze:false
+  threshold:355, lastExport:0, blockMax:5,
+  showLog:true, showKSS:true, showSnooze:false, showLabel:true
 };
 
 function load(){
@@ -422,6 +415,17 @@ function migrate(s){
   if(s.kssPre==null && s.al!=null) s.kssPre=Math.min(9,Math.max(1,10-s.al));
   delete s.al;
   return s;
+}
+/* Es gibt nur noch die Tagesnotiz. Alte Sitzungsnotizen wandern einmalig dorthin. */
+function foldNotes(){
+  var moved=0;
+  sessions.forEach(function(s){
+    if(!s.note) return;
+    var d=ensureDay(dayKey(s.id));
+    d.note = d.note? (d.note+" — "+s.note) : s.note;
+    s.note=""; moved++;
+  });
+  return moved;
 }
 function saveAll(){
   if(!LS) return;
@@ -466,7 +470,7 @@ function makeDemo(){
     D.push({ date:key, demo:true, blocks:Math.max(0,Math.round(5-debt*2.4+(R()-0.5))),
       blockMax:5, yield:Math.min(9,Math.max(1,Math.round(7-debt*2.6+(R()-0.5)*2))),
       sport:(i%3===1), sportMin:(i%3===1)?90:null,
-      note:i===3?"viel Kleinkram":"", skipped:false });
+      note:i===3?"viel Kleinkram":"" });
   }
   return {S:S,D:D};
 }
@@ -497,7 +501,7 @@ function usable(){ return sessions.filter(function(s){ return !s.excl; }); }
 function getDay(key){ for(var i=0;i<days.length;i++) if(days[i].date===key) return days[i]; return null; }
 function ensureDay(key){
   var d=getDay(key);
-  if(!d){ d={date:key,blocks:null,blockMax:settings.blockMax,yield:null,sport:false,sportMin:null,note:"",skipped:false};
+  if(!d){ d={date:key,blocks:null,blockMax:settings.blockMax,yield:null,sport:false,sportMin:null,note:""};
           days.push(d); days.sort(function(a,b){ return a.date<b.date?-1:1; }); }
   return d;
 }
@@ -556,47 +560,64 @@ function bindKSS(rangeId,txtId){
   r.addEventListener("input",upd); upd();
 }
 bindKSS("kssPre","kssPre-txt");
-bindKSS("kssPostR","kssPost-txt");
+(function(){                                  /* Auswahlfelder zum Nachbearbeiten */
+  var opt='<option value="">—</option>';
+  for(var i=1;i<=9;i++) opt+='<option value="'+i+'">'+i+' — '+KSS[i]+'</option>';
+  $("f-kpre").innerHTML=opt; $("f-kpost").innerHTML=opt;
+})();
 
 /* ============ Tagesprotokoll: offene Tage ============ */
+/* Nachtragen: Es werden nur Tage angeboten, an denen tatsächlich gemessen wurde
+   und die höchstens vier Tage zurückliegen — höchstens zwei auf einmal. */
+function relDay(key){
+  var diff=Math.round((dateOf(keyOf(new Date())).getTime()-dateOf(key).getTime())/86400000);
+  if(diff===1) return "gestern";
+  if(diff===2) return "vorgestern";
+  return "letzten "+["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][dateOf(key).getDay()];
+}
 function openDays(){
-  var res=[], today=keyOf(new Date());
-  var last=sessions.length? dayKey(sessions[sessions.length-1].id) : null;
-  var limit=last? 14 : 1;
-  var base=new Date(); base.setHours(12,0,0,0);
-  for(var i=1;i<=limit;i++){
-    var x=new Date(base.getTime()-i*86400000), k=keyOf(x);
-    if(last && k<last) break;
-    if(settings.planDays.indexOf(x.getDay())<0) continue;
+  if(demoActive) return [];
+  var today=keyOf(new Date()), seen={}, out=[];
+  for(var i=sessions.length-1;i>=0;i--){
+    var k=dayKey(sessions[i].id);
+    if(k===today||seen[k]) continue;
+    seen[k]=1;
+    var age=Math.round((dateOf(today).getTime()-dateOf(k).getTime())/86400000);
+    if(age>4) break;
     var e=getDay(k);
-    if(e && (e.blocks!=null || e.skipped)) continue;
-    res.push(k);
+    if(e&&e.blocks!=null) continue;
+    out.push(k);
+    if(out.length===2) break;
   }
-  return res.reverse().slice(-3);
+  return out.reverse();
 }
 var pendingDays=[];
 function renderOpenDays(){
   var box=$("log-days");
   pendingDays=settings.showLog? openDays() : [];
   if(!pendingDays.length){
-    box.innerHTML='<p style="color:var(--muted);font-size:12.5px">Nichts offen.</p>';
-    $("log-skip-all").style.display="none"; return;
+    box.innerHTML='<p style="color:var(--muted);font-size:12.5px">'+
+      (demoActive? "Erscheint, sobald du eine eigene Messung gemacht hast."
+                 : "Nichts nachzutragen.")+'</p>';
+    return;
   }
-  $("log-skip-all").style.display="";
-  box.innerHTML=pendingDays.map(function(k,i){
-    var blocks='';
-    for(var b=0;b<=settings.blockMax;b++) blocks+='<button type="button" data-i="'+i+'" data-b="'+b+'" aria-pressed="false">'+b+'</button>';
+  box.innerHTML='<p style="color:var(--muted);font-size:12px;margin-bottom:10px">Freiwillig — leer lassen ist in Ordnung.</p>'+
+  pendingDays.map(function(k,i){
+    var d=getDay(k)||{}, blocks='';
+    for(var b=0;b<=settings.blockMax;b++)
+      blocks+='<button type="button" data-i="'+i+'" data-b="'+b+'" aria-pressed="false">'+b+'</button>';
     return '<div class="card" data-day="'+k+'">'+
-      '<div class="hd"><b>'+fmtDay(k)+'</b><button class="linkbtn" data-skip="'+i+'">überspringen</button></div>'+
+      '<div class="hd"><b>'+fmtDay(k)+'</b><span style="color:var(--muted);font-size:11.5px">'+relDay(k)+'</span></div>'+
       '<div class="eyebrow" style="margin-bottom:6px">Blöcke geschafft</div>'+
       '<div class="pick" data-pick="'+i+'" style="margin-bottom:12px">'+blocks+'</div>'+
       '<div class="eyebrow" style="margin-bottom:6px">Ertrag — <b class="mono" id="y-'+i+'-v" style="color:var(--amber)">—</b> / 9</div>'+
-      '<input type="range" id="y-'+i+'" min="0" max="9" step="1" value="0" style="margin-bottom:12px">'+
+      '<input type="range" id="y-'+i+'" min="0" max="9" step="1" value="'+(d.yield||0)+'" style="margin-bottom:12px">'+
       '<div class="checks" style="margin-bottom:10px">'+
-        '<button class="chk" id="sp-'+i+'" aria-pressed="false"><span class="dot"></span>Sport</button>'+
-        '<input id="spm-'+i+'" type="number" min="0" max="300" step="5" placeholder="Minuten" style="flex:1 1 90px">'+
+        '<button class="chk" id="sp-'+i+'" aria-pressed="'+(d.sport?"true":"false")+'"><span class="dot"></span>Sport</button>'+
+        '<input id="spm-'+i+'" type="number" min="0" max="300" step="5" placeholder="Minuten" value="'+
+          (d.sportMin==null?"":d.sportMin)+'" style="flex:1 1 90px">'+
       '</div>'+
-      '<input id="dn-'+i+'" placeholder="Notiz zum Tag">'+
+      '<input id="dn-'+i+'" placeholder="Notiz zum Tag" value="'+esc(d.note||"").replace(/"/g,"&quot;")+'">'+
     '</div>';
   }).join("");
 
@@ -610,38 +631,32 @@ function renderOpenDays(){
   });
   pendingDays.forEach(function(k,i){
     var r=$("y-"+i), v=$("y-"+i+"-v");
-    r.addEventListener("input",function(){ v.textContent=(+r.value===0)?"—":r.value; });
+    function upd(){ v.textContent=(+r.value===0)?"—":r.value; }
+    r.addEventListener("input",upd); upd();
     $("sp-"+i).addEventListener("click",function(){
-      this.setAttribute("aria-pressed",this.getAttribute("aria-pressed")==="true"?"false":"true"); });
-  });
-  Array.prototype.forEach.call(box.querySelectorAll("[data-skip]"),function(b){
-    b.addEventListener("click",function(){
-      var d=ensureDay(pendingDays[+b.getAttribute("data-skip")]); d.skipped=true; saveAll(); renderOpenDays(); });
+      var on=this.getAttribute("aria-pressed")!=="true";
+      this.setAttribute("aria-pressed",on?"true":"false");
+      if(on && $("spm-"+i).value==="") $("spm-"+i).value=90;
+      if(!on) $("spm-"+i).value="";
+    });
   });
 }
 function collectOpenDays(){
   pendingDays.forEach(function(k,i){
     var sel=$("log-days").querySelector('[data-pick="'+i+'"] [aria-pressed="true"]');
-    var y=+$("y-"+i).value, sp=$("sp-"+i).getAttribute("aria-pressed")==="true";
-    var spm=$("spm-"+i).value, note=$("dn-"+i).value.trim();
-    if(!sel && !y && !sp && !spm && !note) return;     /* nichts eingetragen → offen lassen */
-    dropDemo();
+    var y=+$("y-"+i).value;
+    var sp=$("sp-"+i).getAttribute("aria-pressed")==="true";
+    var spm=sp? ($("spm-"+i).value===""? 90 : +$("spm-"+i).value) : null;
+    var note=$("dn-"+i).value.trim();
+    if(!sel && !y && !sp && !note) return;          /* nichts eingetragen → nichts anlegen */
     var d=ensureDay(k);
-    d.blocks = sel? +sel.getAttribute("data-b") : d.blocks;
+    if(sel) d.blocks=+sel.getAttribute("data-b");
+    if(y) d.yield=y;
+    d.sport=sp; d.sportMin=spm; d.note=note;
     d.blockMax=settings.blockMax;
-    d.yield   = y? y : d.yield;
-    d.sport   = sp;
-    d.sportMin= spm===""? null : +spm;
-    d.note    = note;
-    d.skipped = false;
   });
   saveAll();
 }
-$("log-skip-all").addEventListener("click",function(){
-  pendingDays.forEach(function(k){ ensureDay(k).skipped=true; });
-  saveAll(); renderOpenDays();
-});
-
 /* ============ Test-Engine ============ */
 var version="10", cfg=CFG["10"], trials=[], running=false, waiting=false, stimOn=false;
 var t0=0, stimTime=0, isiTimer=null, raf=null, endAt=0, current=null, kssPreVal=5;
@@ -658,6 +673,7 @@ function flashMsg(m){ $("flash").textContent=m; $("flash").style.opacity="1";
   setTimeout(function(){ $("flash").style.opacity="0"; },700); }
 
 function begin(){
+  dropDemo();
   collectOpenDays();
   kssPreVal=settings.showKSS? +$("kssPre").value : null;
   trials=[]; running=true; escReset();
@@ -719,14 +735,20 @@ function finish(){
             sh:null, sm:null, bed:"00:00", wake:"07:30", snooze:null,
             caf:false, alc:false, sick:false, excl:false, note:"", tr:trials };
   sessions.push(current); sessions.sort(function(a,b){ return a.id<b.id?-1:1; }); saveAll();
-  if(settings.showKSS){ $("kssPost").style.display="flex"; }
-  else { showResult(); }
+  showResult();
 }
-$("kssPost-ok").addEventListener("click",function(){
-  current.kssPost=+$("kssPostR").value; saveAll();
-  $("kssPost").style.display="none"; showResult();
-});
-function showResult(){ fillForm(current); renderResult(current); show("result"); }
+function showResult(){
+  if(settings.showLabel) openEdit(current,"post");
+  else gotoSession(current.id);
+}
+/* Nach dem Beschriften direkt in die Auswertung der eigenen Sitzung springen. */
+function gotoSession(id){
+  selId=id; tab="single";
+  Array.prototype.forEach.call($("tabs").children,function(x){
+    x.setAttribute("aria-selected", x.dataset.t==="single"?"true":"false"); });
+  $("fl-dev").value="all"; $("fl-ver").value="all";
+  show("eval");
+}
 
 /* Abbrechen: Esc am PC, zweimal tippen auf dem Handy */
 var escArm=null;
@@ -883,20 +905,25 @@ function dayInfoHTML(s){
       cell(d.blocks==null?"—":d.blocks+" / "+max,"Blöcke","geschaffte Arbeitseinheiten")+
       cell(d.yield?d.yield+" / 9":"—","Ertrag","wie viel dabei herauskam")+
       cell(d.sport?(d.sportMin?d.sportMin+" min":"ja"):"—","Sport","")+
-      cell(d.skipped?"übersprungen":(d.blocks==null?"offen":"erfasst"),"Status","")+
+      cell(d.blocks==null?"offen":"erfasst","Status","")+
     '</div>'+
     (d.note? '<p class="note">'+esc(d.note)+'</p>' : '');
 }
 function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 
-function renderResult(s){
-  var c=calc(s); if(!c) return;
-  $("r-meta").textContent=CFG[s.ver].name+" · "+fmtDate(s.id)+" · "+(s.dev==="mobile"?"Handy":"Desktop")+(s.excl?" · nicht gewertet":"");
-  $("r-head").innerHTML=c.speed.toFixed(2)+'<em>1/RT — höher ist besser<button class="qm" data-g="speed" title="Erklärung">?</button></em>';
-  $("r-metrics").innerHTML=metricsHTML(s,c);
-  $("r-strip").innerHTML=stripHTML("strip-r");
-  fillStrip("strip-r",s);
-  $("r-blocks").innerHTML=blocksHTML(s);
+/* Beschriften nach dem Test bzw. nachträgliches Bearbeiten. Die Kennwerte
+   stehen ausschließlich in der Auswertung — hier wird nur eingetragen. */
+var editMode="post";
+function openEdit(s,mode){
+  current=s; editMode=mode||"edit";
+  $("r-title").textContent = (editMode==="post")? "Sitzung beschriften" : "Sitzung bearbeiten";
+  $("r-sub").textContent = (editMode==="post")
+    ? "Trag ein, was zu dieser Messung gehört. Alles ist freiwillig — überspringen geht auch."
+    : CFG[s.ver].name+" · "+fmtDate(s.id);
+  $("r-save").textContent = (editMode==="post")? "Speichern und Ergebnis ansehen" : "Speichern";
+  $("r-skip").textContent = (editMode==="post")? "Überspringen" : "Abbrechen";
+  fillForm(s);
+  show("result");
 }
 
 /* ============ Sitzungsformular ============ */
@@ -907,24 +934,37 @@ function fillForm(s){
   $("f-sh").value=s.sh==null?"":s.sh; $("f-sm").value=s.sm==null?"":s.sm;
   $("f-bed").value=s.bed||"00:00"; $("f-wake").value=s.wake||"07:30";
   $("f-snooze").value=s.snooze==null?"":s.snooze;
-  $("f-note").value=s.note||"";
   CHK.forEach(function(p){ $(p[0]).setAttribute("aria-pressed",s[p[1]]?"true":"false"); });
-  var key=dayKey(s.id), d=getDay(key);
-  $("r-log-day").textContent=fmtDay(key);
+  $("f-kpre").value  = s.kssPre==null?"":s.kssPre;
+  $("f-kpost").value = s.kssPost==null?"":s.kssPost;
+  var key=dayKey(s.id), d=getDay(key), heute=(key===keyOf(new Date()));
+  $("r-log-day").textContent=fmtDay(key)+(heute?" (heute)":"");
+  $("r-log-hint").textContent = heute
+    ? "Der Tag läuft noch — du kannst das später nachtragen, beim nächsten Test wird danach gefragt."
+    : "Gilt für den ganzen Tag; mehrere Messungen desselben Tages teilen sich diesen Eintrag.";
   $("d-blocks").max=(d&&d.blockMax)||settings.blockMax;
   $("d-blocks").value=(d&&d.blocks!=null)? d.blocks : "";
   $("d-yield").value =(d&&d.yield!=null)? d.yield : "";
-  $("d-sport").value =(d&&d.sportMin!=null)? d.sportMin : ((d&&d.sport)? 0 : "");
+  $("d-sport").value =(d&&d.sportMin!=null)? d.sportMin : "";
+  $("d-sport-on").setAttribute("aria-pressed",(d&&d.sport)?"true":"false");
   $("d-note").value  =(d&&d.note)||"";
 }
+/* Sport anhaken setzt 90 Minuten als Vorgabe, solange nichts eingetragen ist. */
+$("d-sport-on").addEventListener("click",function(){
+  var on=this.getAttribute("aria-pressed")!=="true";
+  this.setAttribute("aria-pressed",on?"true":"false");
+  if(on && $("d-sport").value==="") $("d-sport").value=90;
+  if(!on) $("d-sport").value="";
+});
 $("r-save").addEventListener("click",function(){
   if(!current) return;
   current.sh=$("f-sh").value===""?null:+$("f-sh").value;
   current.sm=$("f-sm").value===""?null:+$("f-sm").value;
   current.bed=$("f-bed").value; current.wake=$("f-wake").value;
   current.snooze=$("f-snooze").value===""?null:+$("f-snooze").value;
-  current.note=$("f-note").value;
   CHK.forEach(function(p){ current[p[1]]=$(p[0]).getAttribute("aria-pressed")==="true"; });
+  current.kssPre =$("f-kpre").value===""? null : +$("f-kpre").value;
+  current.kssPost=$("f-kpost").value===""? null : +$("f-kpost").value;
   if(current.sh==null&&current.bed&&current.wake){
     var b=current.bed.split(":"), w=current.wake.split(":");
     var mins=(+w[0]*60 + +w[1])-(+b[0]*60 + +b[1]); if(mins<0) mins+=1440;
@@ -932,26 +972,28 @@ $("r-save").addEventListener("click",function(){
     $("f-sh").value=current.sh; $("f-sm").value=current.sm;
   }
   if(settings.showLog){
-    var vb=$("d-blocks").value, vy=$("d-yield").value, vs=$("d-sport").value, vn=$("d-note").value.trim();
+    var sportOn=$("d-sport-on").getAttribute("aria-pressed")==="true";
+    var vb=$("d-blocks").value, vy=$("d-yield").value;
+    var vs=sportOn? ($("d-sport").value===""? "90" : $("d-sport").value) : "";
+    var vn=$("d-note").value.trim();
     var key=dayKey(current.id), ex=getDay(key);
-    if(vb!==""||vy!==""||vs!==""||vn||ex){
+    if(vb!==""||vy!==""||sportOn||vn||ex){
       dropDemo();
       var d=ensureDay(key);
       d.blocks  = vb===""? null : +vb;
       d.yield   = vy===""? null : +vy;
       d.sportMin= vs===""? null : +vs;
-      d.sport   = vs!=="";
+      d.sport   = sportOn;
       d.note    = vn;
       d.blockMax= settings.blockMax;
-      if(vb!=="") d.skipped=false;
     }
   }
   saveAll();
-  var self=this; self.textContent="Gespeichert ✓";
-  setTimeout(function(){ self.textContent="Übernehmen"; },1500);
+  if(editMode==="post") gotoSession(current.id); else show("data");
 });
-$("r-again").addEventListener("click",function(){ show("setup"); });
-$("r-home").addEventListener("click",function(){ show("home"); });
+$("r-skip").addEventListener("click",function(){
+  if(editMode==="post") gotoSession(current.id); else show("data");
+});
 
 /* ============ Auswertung ============ */
 var tab="single", selId=null, trendMetric="speed";
@@ -1006,7 +1048,6 @@ function renderEval(){
       metricsHTML(s,c)+
       '<div style="margin:20px 0 22px">'+stripHTML("strip-e")+'</div>'+
       '<div class="tscroll">'+blocksHTML(s)+'</div>'+
-      (s.note? '<p class="note">'+esc(s.note)+'</p>' : '')+
       dayInfoHTML(s);
     fillStrip("strip-e",s);
     $("sel-s").addEventListener("change",function(){ selId=this.value; renderEval(); });
@@ -1158,21 +1199,20 @@ function fromJSON(txt){
     if(!o||!o.date||dHave[o.date]) return;
     days.push({ date:o.date, blocks:(o.blocks==null?null:+o.blocks), blockMax:+o.blockMax||5,
                 yield:(o.yield==null?null:+o.yield), sport:!!o.sport,
-                sportMin:(o.sportMin==null?null:+o.sportMin), note:o.note||"", skipped:!!o.skipped });
+                sportMin:(o.sportMin==null?null:+o.sportMin), note:o.note||"" });
     dHave[o.date]=1; dAdd++;
   });
   sessions.sort(function(a,b){ return a.id<b.id?-1:1; });
   days.sort(function(a,b){ return a.date<b.date?-1:1; });
+  foldNotes();
   var setImported=false;
   if(d&&d.settings&&typeof d.settings==="object"){
     var inc=d.settings, diff=[];
     if(inc.threshold!=null&&inc.threshold!==settings.threshold) diff.push("Lapse-Schwelle "+settings.threshold+" → "+inc.threshold+" ms");
     if(inc.blockMax!=null&&inc.blockMax!==settings.blockMax) diff.push("Blöcke max. "+settings.blockMax+" → "+inc.blockMax);
-    if(inc.planDays&&inc.planDays.join()!==settings.planDays.join())
-      diff.push("Plantage "+settings.planDays.map(function(x){return WD[x];}).join("/")+" → "+inc.planDays.map(function(x){return WD[x];}).join("/"));
     if(diff.length && confirm("Die Datei enthält abweichende Einstellungen:\n\n"+diff.join("\n")+
         "\n\nÜbernehmen? Die Messwerte werden in jedem Fall importiert.")){
-      ["threshold","blockMax","planDays","showLog","showKSS","showSnooze"].forEach(function(k){
+      ["threshold","blockMax","showLog","showKSS","showSnooze","showLabel"].forEach(function(k){
         if(inc[k]!=null) settings[k]=inc[k]; });
       setImported=true;
     }
@@ -1229,7 +1269,7 @@ $("d-export").addEventListener("click",function(){
   var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="pvt-data.json"; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
   settings.lastExport=sessions.length; saveAll(); renderHome();
-  $("d-msg").textContent="Exportiert: "+sessions.length+" Sitzungen, "+days.length+" Tage.";
+  $("d-msg").textContent="Exportiert: "+sessions.length+" Sitzungen, "+days.length+" Tagesprotokolle.";
 });
 $("d-import").addEventListener("click",function(){ $("file").click(); });
 $("file").addEventListener("change",function(){
@@ -1238,7 +1278,7 @@ $("file").addEventListener("change",function(){
   r.onload=function(){
     var res=importData(r.result);
     $("d-msg").textContent = res.error ? "Import fehlgeschlagen: "+res.error
-      : "Import: "+res.added+" neue Sitzungen, "+(res.dAdd||0)+" Tage übernommen, "+res.skipped+" bereits bekannt."
+      : "Import: "+res.added+" neue Sitzungen, "+(res.dAdd||0)+" Tagesprotokolle übernommen, "+res.skipped+" bereits bekannt."
         +(res.setImported? " Einstellungen übernommen." : "");
     applyVisibility(); renderData(); renderHome();
   };
@@ -1246,7 +1286,7 @@ $("file").addEventListener("change",function(){
 });
 $("d-wipe").addEventListener("click",function(){
   if(!sessions.length&&!days.length) return;
-  if(!confirm("Wirklich alle "+sessions.length+" Sitzungen und "+days.length+" Tage löschen? Rückgängig geht das nur über einen Import.")) return;
+  if(!confirm("Wirklich alle "+sessions.length+" Sitzungen und "+days.length+" Tagesprotokolle löschen? Rückgängig geht das nur über einen Import.")) return;
   sessions=[]; days=[]; settings.lastExport=0; saveAll(); renderData(); renderHome();
 });
 
@@ -1255,33 +1295,21 @@ $("th").addEventListener("input",function(){ $("th-v").textContent=this.value; }
 $("th").addEventListener("change",function(){ settings.threshold=+this.value; saveAll(); renderData(); });
 $("s-blockmax").addEventListener("change",function(){
   settings.blockMax=Math.max(1,Math.min(12,+this.value||5)); this.value=settings.blockMax; saveAll(); });
-[["s-log","showLog"],["s-kss","showKSS"],["s-snooze","showSnooze"]].forEach(function(p){
+[["s-log","showLog"],["s-kss","showKSS"],["s-snooze","showSnooze"],["s-label","showLabel"]].forEach(function(p){
   $(p[0]).addEventListener("click",function(){
     settings[p[1]]=!settings[p[1]];
     this.setAttribute("aria-pressed",settings[p[1]]?"true":"false");
     saveAll(); applyVisibility(); renderData();
   });
 });
-function renderPlanDays(){
-  var box=$("s-plandays"); box.innerHTML="";
-  [1,2,3,4,5,6,0].forEach(function(d){
-    var b=document.createElement("button");
-    b.type="button"; b.textContent=WD[d];
-    b.setAttribute("aria-pressed",settings.planDays.indexOf(d)>=0?"true":"false");
-    b.addEventListener("click",function(){
-      var i=settings.planDays.indexOf(d);
-      if(i>=0) settings.planDays.splice(i,1); else settings.planDays.push(d);
-      saveAll(); renderPlanDays();
-    });
-    box.appendChild(b);
-  });
-}
+
 function applyVisibility(){
   $("kss-pre-box").style.display=settings.showKSS?"":"none";
   $("log-box").style.display=settings.showLog?"":"none";
   $("log-settings").style.display=settings.showLog?"":"none";
   $("f-snooze-box").style.display=settings.showSnooze?"":"none";
   $("r-log").style.display=settings.showLog?"":"none";
+  $("f-kss-box").style.display=settings.showKSS?"":"none";
 }
 
 /* ============ Datenansicht ============ */
@@ -1292,7 +1320,7 @@ function renderData(){
   $("s-log").setAttribute("aria-pressed",settings.showLog?"true":"false");
   $("s-kss").setAttribute("aria-pressed",settings.showKSS?"true":"false");
   $("s-snooze").setAttribute("aria-pressed",settings.showSnooze?"true":"false");
-  renderPlanDays();
+  $("s-label").setAttribute("aria-pressed",settings.showLabel?"true":"false");
   var sg=suggestTh(); $("th-sug").textContent=sg? sg+" ms" : "noch zu wenige Sitzungen";
 
   var h='<tr><th>Datum</th><th>Test</th><th>Gerät</th><th>Schlaf</th><th title="Reaktionsgeschwindigkeit">1/RT</th><th>SD</th><th title="langsamstes Zehntel">L10</th><th>Laps</th><th title="gewertet">Gew.</th><th></th></tr>';
@@ -1307,8 +1335,7 @@ function renderData(){
   $("d-table").innerHTML=sessions.length? h : "";
   Array.prototype.forEach.call($("d-table").querySelectorAll(".clickable"),function(td){
     td.addEventListener("click",function(){
-      current=sessions.filter(function(x){ return x.id===td.getAttribute("data-id"); })[0];
-      fillForm(current); renderResult(current); show("result");
+      openEdit(sessions.filter(function(x){ return x.id===td.getAttribute("data-id"); })[0],"edit");
     });
   });
 
@@ -1331,8 +1358,8 @@ function demoBanner(){
 function renderHome(){
   var pend=sessions.length-settings.lastExport;
   $("home-status").innerHTML= demoActive
-    ? "<span>Beispieldaten: "+sessions.length+" Sitzungen · "+days.length+" Tage</span><span>noch nichts Eigenes</span>"
-    : "<span>"+sessions.length+" Sitzungen · "+days.length+" Tage</span><span>"+
+    ? "<span>Beispieldaten: "+sessions.length+" Sitzungen · "+days.length+" Tagesprotokolle</span><span>noch nichts Eigenes</span>"
+    : "<span>"+sessions.length+" Sitzungen · "+days.length+" Tagesprotokolle</span><span>"+
       (pend>0? pend+" seit letztem Export" : "Export aktuell")+"</span>";
   $("storage-warn").innerHTML = LS? "" :
     '<div class="warn-box"><b>Kein Speicher verfügbar.</b> Diese Umgebung blockiert localStorage — z.&nbsp;B. eine Chat-Vorschau. Ergebnisse gehen beim Neuladen verloren. Lade die Datei herunter und öffne sie direkt, oder rufe sie über deine GitHub-Pages-Adresse auf.</div>';
@@ -1347,6 +1374,7 @@ $("d-home").addEventListener("click",function(){ show("home"); });
 
 /* ============ Start ============ */
 load();
+if(foldNotes()) saveAll();
 installDemo();
 initDeviceTexts();
 applyVisibility();
